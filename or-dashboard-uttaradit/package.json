@@ -1,0 +1,13 @@
+{
+  "name": "or-dashboard-uttaradit",
+  "version": "1.0.0",
+  "description": "OR Dashboard โรงพยาบาลอุตรดิตถ์ (ข้อมูลตัวอย่าง)",
+  "scripts": {
+    "build": "node build.js && cp dist/or-dashboard-standalone.html public/index.html"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "xlsx": "^0.18.5"
+  },
+  "private": true
+}

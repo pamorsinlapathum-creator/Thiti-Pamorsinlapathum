@@ -1,0 +1,17 @@
+<div id="app">
+  <aside class="side" id="side"></aside>
+  <main>
+    <header class="top">
+      <h1 id="ttl"></h1>
+      <span id="dataBadge" class="badge"></span>
+      <div class="ctl" id="ctlRange"><label for="fPeriod">ช่วงเวลา</label><select id="fPeriod"></select><span class="note" id="rangeTxt"></span><input type="date" id="fFrom" aria-label="ตั้งแต่วันที่"><input type="date" id="fTo" aria-label="ถึงวันที่"></div>
+      <div class="ctl" id="ctlDept"><label for="fDept">แผนก</label><select id="fDept"></select></div>
+      <div class="ctl" id="ctlExp" style="display:none"><label for="fSumG">ส่งออกข้อมูลสรุป</label><select id="fSumG"></select><button class="btn sm" data-act="sumpdf" type="button">PDF</button><button class="btn sm" data-act="sumxlsx" type="button">Excel</button><button class="btn sm" data-act="sumcsv" type="button">CSV</button><button class="btn ghost sm" data-act="sumprev" type="button">ดูตัวอย่างก่อนพิมพ์</button></div>
+      <div class="ctl" id="ctlTheme"><label for="fTheme">สลับธีม</label><select id="fTheme"></select><button class="btn ghost sm" id="themeBtn" type="button" aria-label="สลับโหมดสว่างหรือมืด">สว่าง/มืด</button><span class="ctl" id="ctlSide"><label for="fSide">สีไซด์บาร์</label><select id="fSide"><option value="blue">น้ำเงิน</option><option value="teal">เขียวมรกต</option><option value="violet">ม่วง</option><option value="amber">ส้มอำพัน</option><option value="rose">ชมพูกุหลาบ</option></select></span></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<dialog id="prev" class="prev"></dialog>
+<div id="toast" class="toast" hidden role="status"></div>
