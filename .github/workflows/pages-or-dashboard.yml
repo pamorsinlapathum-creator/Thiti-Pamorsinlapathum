@@ -1,10 +1,12 @@
-name: Deploy OR Dashboard to GitHub Pages
+name: Deploy apps to GitHub Pages
 
+# กติกา: ทุกโฟลเดอร์ระดับบนที่มีไฟล์ <โฟลเดอร์>/public/index.html จะถูกเปิดเป็นเว็บที่ /<โฟลเดอร์>/
+# ส่วน or-dashboard-uttaradit จะเปิดที่หน้าแรกของเว็บด้วย (เพื่อให้ลิงก์เดิมใช้ได้)
 on:
   push:
     branches: [main]
     paths:
-      - "or-dashboard-uttaradit/**"
+      - "**/public/**"
       - ".github/workflows/pages-or-dashboard.yml"
   workflow_dispatch:
 
@@ -25,9 +27,27 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Collect apps into _site
+        run: |
+          mkdir -p _site
+          for d in */public; do
+            [ -f "$d/index.html" ] || continue
+            app="${d%/public}"
+            mkdir -p "_site/$app"
+            cp -r "$d/." "_site/$app/"
+            echo "published: /$app/"
+          done
+          # หน้าแรก = OR Dashboard (คงลิงก์เดิม)
+          if [ -d or-dashboard-uttaradit/public ]; then
+            cp -r or-dashboard-uttaradit/public/. _site/
+          fi
+          touch _site/.nojekyll
+          ls -R _site | head -40
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: or-dashboard-uttaradit/public
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
