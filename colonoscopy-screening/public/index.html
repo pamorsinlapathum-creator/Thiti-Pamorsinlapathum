@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบคัดกรองส่องกล้องลำไส้ใหญ่ รพ.อุตรดิตถ์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f4f3;--surface:#ffffff;--surface2:#eef2f0;--text:#15211e;--muted:#5b6a65;--line:#dce3e0;
+  --accent:#0e7c6b;--accent-soft:#d7efe9;--on-accent:#ffffff;
+  --warn:#a55a00;--warn-soft:#fbeedb;--danger:#b42318;--danger-soft:#fde5e2;
+  --ok:#17803d;--ok-soft:#dcf2e3;--info:#2453c7;--info-soft:#e2e9fc;
+  --side:#10302b;--side-2:#174039;--side-text:#c7ddd8;--side-strong:#ffffff;
+  --c1:#0e7c6b;--c2:#e08a2c;--c3:#2453c7;--c4:#b42318;--c5:#7a5bb5;--c6:#8a9a95;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1513;--surface:#16201e;--surface2:#1c2926;--text:#e5eeeb;--muted:#93a49f;--line:#2a3a36;
+    --accent:#3cc7ad;--accent-soft:#123a34;--on-accent:#04201b;
+    --warn:#f2a54a;--warn-soft:#3a2810;--danger:#f6837a;--danger-soft:#3b1814;
+    --ok:#5fd68a;--ok-soft:#12301e;--info:#86a6ff;--info-soft:#18233f;
+    --side:#091311;--side-2:#12221f;--side-text:#b2c8c3;--side-strong:#ffffff;
+    --c1:#3cc7ad;--c2:#f2a54a;--c3:#86a6ff;--c4:#f6837a;--c5:#b59cf0;--c6:#7f908b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1513;--surface:#16201e;--surface2:#1c2926;--text:#e5eeeb;--muted:#93a49f;--line:#2a3a36;
+  --accent:#3cc7ad;--accent-soft:#123a34;--on-accent:#04201b;
+  --warn:#f2a54a;--warn-soft:#3a2810;--danger:#f6837a;--danger-soft:#3b1814;
+  --ok:#5fd68a;--ok-soft:#12301e;--info:#86a6ff;--info-soft:#18233f;
+  --side:#091311;--side-2:#12221f;--side-text:#b2c8c3;--side-strong:#ffffff;
+  --c1:#3cc7ad;--c2:#f2a54a;--c3:#86a6ff;--c4:#f6837a;--c5:#b59cf0;--c6:#7f908b;
+}
+/* Modern Flint: light warm-gray body, slate-tile surfaces, blue-gray accent, dark teal-gray sidebar */
+:root[data-theme="flint"]{
+  color-scheme:light;
+  --bg:#c4bcba;--surface:#eeebe9;--surface2:#ddd7d4;--text:#272b2f;--muted:#5f6670;--line:#b4acaa;
+  --accent:#46566f;--accent-soft:#dde2ea;--on-accent:#ffffff;
+  --warn:#9c6a2e;--warn-soft:#f1e3d2;--danger:#a53c34;--danger-soft:#f3dcd9;
+  --ok:#3f7a5a;--ok-soft:#dcece3;--info:#3c5a8a;--info-soft:#dce3f0;
+  --side:#3f515a;--side-2:#344249;--side-text:#c7d3d6;--side-strong:#ffffff;
+  --c1:#46566f;--c2:#9c6a2e;--c3:#3f515a;--c4:#a53c34;--c5:#7a6a8f;--c6:#9aa0a6;
+}
+/* Orange data/chart theme: warm paper background, vivid orange accent */
+:root[data-theme="orange"]{
+  color-scheme:light;
+  --bg:#fbf3ea;--surface:#ffffff;--surface2:#fbe8d2;--text:#2c2117;--muted:#8a7360;--line:#f0d9b8;
+  --accent:#dd7014;--accent-soft:#fbe3c8;--on-accent:#ffffff;
+  --warn:#b2790a;--warn-soft:#f6e6c8;--danger:#b23a24;--danger-soft:#f6ddd6;
+  --ok:#3f7a4a;--ok-soft:#dcedde;--info:#2e6f8e;--info-soft:#dbe9ef;
+  --side:#2b1a10;--side-2:#3a2414;--side-text:#e8cbae;--side-strong:#ffffff;
+  --c1:#dd7014;--c2:#2e6f8e;--c3:#3f7a4a;--c4:#b23a24;--c5:#8a5ba6;--c6:#8a7360;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"IBM Plex Sans Thai","Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:272px 1fr;height:100%}
+
+/* sidebar */
+/* wait-time summary strip on the done page */
+.wstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.wcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.wcard:hover{border-color:var(--accent)}
+.wcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wcard .l{font-size:13px;color:var(--muted)}
+.wcard .v{font-size:24px;font-weight:700;line-height:1.2}
+.wcard .s{font-size:12.5px;color:var(--muted)}
+.wcard.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.wcard.on .l,.wcard.on .s{color:var(--on-accent)}
+@media (max-width:1100px){.wstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.wstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.wstrip .wcard:first-child{grid-column:1/-1}}
+/* doctor queue */
+.docgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:16px}
+.docgrid .panel{padding:0}
+.dochead{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.dochead h3{margin:0;font-size:16px}
+.docpick{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.sesstbl td{white-space:normal}
+.sesstbl tbody tr{cursor:default}
+.sesstbl input{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:4px 6px;width:70px}
+/* sub-menu, login, settings */
+.subwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1);margin:0 0 0 14px}
+.subwrap>div{overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:0;padding-left:12px;border-left:1px solid rgba(255,255,255,.22)}
+.grpbody.wopen .subwrap{grid-template-rows:1fr;margin:-2px 0 4px 14px}
+.nav button.subnav{padding:6px 10px;font-size:13.5px;border-radius:9px;color:rgba(255,255,255,.78);transition:background .15s,color .15s}
+.nav button.subnav.on{color:#fff}
+.nav [hidden]{display:none!important}
+.navgrp{display:flex;flex-direction:column}
+.navgrp[hidden]{display:none}
+.grphead{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12.5px;padding:12px 12px;color:rgba(255,255,255,.66);border-radius:10px;transition:color .15s,background .15s}
+.grphead:hover{color:#fff;background:rgba(255,255,255,.06)}
+.grphead:focus-visible{outline:2px solid #fff}
+.grphead .chev{margin-left:auto;transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.navgrp.open>.grphead{background:rgba(255,255,255,.1);color:#fff}
+.navgrp.open>.grphead .chev{transform:rotate(90deg)}
+/* flyout panel: moved to <body> at runtime so it escapes the sidebar's own scroll clipping,
+   then slides open like a door sliding out to the right of its group header */
+.grpbody{position:fixed;top:0;left:0;width:236px;max-height:min(70vh,480px);overflow-y:auto;
+  z-index:90;border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:4px;
+  background:linear-gradient(165deg,rgba(21,92,80,.98),rgba(8,34,29,.99));
+  border:1px solid rgba(255,255,255,.22);box-shadow:0 22px 48px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  transform:translateX(-22px) scaleX(.9);transform-origin:0 24px;opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .22s ease,visibility 0s linear .32s}
+.grpbody.open{transform:translateX(0) scaleX(1);opacity:1;visibility:visible;pointer-events:auto;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .22s ease}
+.grpbody>div{display:flex;flex-direction:column;gap:4px}
+.nav .chev{flex:none;width:18px;height:18px;margin-left:4px;margin-right:-4px;display:grid;place-items:center;opacity:.8;transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.nav .chev svg{width:16px;height:16px}
+.grpbody.wopen button[data-v="waiting"] .chev{transform:rotate(180deg)}
+.ufoot{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ufoot .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:600}
+.ufoot b{display:block;color:#fff;font-size:14px;font-weight:600;line-height:1.3}
+.login{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 15%,var(--accent) 0,transparent 45%),radial-gradient(circle at 85% 30%,var(--info) 0,transparent 40%),radial-gradient(circle at 30% 90%,var(--c2) 0,transparent 40%),var(--side)}
+.login[hidden]{display:none}
+.lcard{width:min(420px,100%);border-radius:18px;padding:26px 24px;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.lcard h2{margin:0 0 4px;font-size:21px}
+.lcard p{margin:0 0 16px;color:rgba(255,255,255,.8);font-size:14px}
+.lcard label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;margin-bottom:12px;color:rgba(255,255,255,.85)}
+.lcard input,.lcard select{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.92);color:#15211e;border-radius:10px;padding:10px 12px;font-size:15px}
+.lcard .btn{width:100%;padding:10px;margin-top:4px}
+.lcard .btn.pri{background:#fff;color:var(--accent);border-color:#fff;font-weight:600}
+.lcard .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4)}
+.lcard .err{color:#ffd2cc;font-size:13.5px;min-height:20px;margin:0}
+.lcard .demo{margin-top:14px;font-size:13px;color:rgba(255,255,255,.75)}
+.setgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.setgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.setgrid input,.setgrid select,.unit-tbl input,.unit-tbl textarea,.inrow input,.inrow select{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14.5px;min-width:0}
+.inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.inrow input{flex:1;min-width:180px}
+.chiplist{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--line);font-size:14px}
+.chip button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.chip button:hover{background:var(--danger-soft);color:var(--danger)}
+.unit-tbl td{vertical-align:top;white-space:normal}
+.unit-tbl tbody tr{cursor:default}
+.unit-tbl tbody tr:hover{background:transparent}
+.unit-tbl input,.unit-tbl textarea{width:100%}
+.unit-tbl textarea{min-height:64px;resize:vertical;font-family:inherit}
+.statrow{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14.5px;margin-bottom:12px}
+.statrow b{font-size:18px}
+.danger-zone{border:1px solid var(--danger);border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--danger-soft)}
+.danger-zone p{margin:0 0 8px;font-size:14px}
+.btn.solid-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.bk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bk-grid .panel p{font-size:14px;color:var(--muted);margin:4px 0 12px}
+body:not(.can-edit) .act-edit,body:not(.can-new) .act-new{display:none!important}
+@media (max-width:1100px){.setgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-grid{grid-template-columns:1fr}}
+@media (max-width:600px){.setgrid{grid-template-columns:1fr}}
+
+/* glass sidebar */
+.bgfx{position:fixed;left:0;top:0;bottom:0;width:272px;z-index:-1;overflow:hidden;background:var(--side);pointer-events:none}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.85}
+.bgfx i:nth-child(1){width:240px;height:240px;left:-60px;top:-40px;background:var(--accent)}
+.bgfx i:nth-child(2){width:220px;height:220px;left:120px;top:38%;background:var(--info)}
+.bgfx i:nth-child(3){width:260px;height:260px;left:-80px;bottom:-60px;background:var(--c2);opacity:.55}
+main{background:var(--bg)}
+.side{position:relative;color:var(--side-text);display:flex;flex-direction:column;overflow-y:auto;
+  background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  border-right:1px solid rgba(255,255,255,.22);box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+.brand{padding:22px 20px 18px;display:flex;gap:12px;align-items:center;position:relative;
+  background:linear-gradient(135deg,#f7d774,#d4a017 65%,#b8860b);box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
+.brand .logo{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#4a3305;
+  background:linear-gradient(145deg,rgba(255,255,255,.65),rgba(255,255,255,.25));border:1px solid rgba(255,255,255,.5);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.brand b{display:block;color:#3c2a05;font-size:17px;line-height:1.3}
+.brand span{font-size:13px;color:rgba(60,42,5,.78)}
+.nav{padding:12px 10px;display:flex;flex-direction:column;gap:4px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:12px;font-size:15px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.nav button:hover{background:rgba(255,255,255,.10)}
+.nav button.on{color:#fff;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.10));border-color:rgba(255,255,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.18)}
+.nav button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.nav .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14)}
+.nav .ic svg{width:17px;height:17px}
+.nav button.on .ic{background:rgba(255,255,255,.95);color:var(--accent);border-color:transparent}
+.nav .ct{margin-left:auto;font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);padding:0 8px;border-radius:20px;color:#fff}
+.navlabel{font-size:12px;padding:14px 12px 4px;color:rgba(255,255,255,.6)}
+.side-foot{margin-top:auto;padding:16px 20px;font-size:12.5px;border-top:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.72)}
+.side-foot button{all:unset;cursor:pointer;text-decoration:underline;color:#fff}
+@media (prefers-reduced-transparency:reduce){.side{background:var(--side);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* main */
+main{overflow-y:auto;min-width:0;height:100%}
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 24px}
+.top h1{font-size:19px;margin:0;font-weight:600}
+.top .sub{font-size:13px;color:var(--muted)}
+.top .grow{flex:1}
+.burger{display:none;all:unset;cursor:pointer;font-size:22px;padding:2px 8px}
+.mock{font-size:12px;background:var(--warn-soft);color:var(--warn);padding:3px 10px;border-radius:20px;white-space:nowrap}
+.themesel{font-size:13px;background:var(--surface2);color:var(--text);border:1px solid var(--line);padding:6px 10px;border-radius:8px;cursor:pointer}
+.themesel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wrap{padding:22px 24px 48px;max-width:1400px}
+.btn{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* pathway hero */
+.path{display:grid;grid-template-columns:repeat(6,1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.step{padding:16px 18px;position:relative;border-right:1px solid var(--line)}
+.step:last-child{border-right:0}
+.step .n{font-size:12px;color:var(--muted)}
+.step .v{font-size:30px;font-weight:700;line-height:1.15;margin:2px 0}
+.step .l{font-size:14px;font-weight:500}
+.step .h{font-size:12.5px;color:var(--muted)}
+.step.alert .v{color:var(--warn)}
+.step.bad .v{color:var(--danger)}
+.step::after{content:"";position:absolute;right:-7px;top:50%;width:12px;height:12px;background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:translateY(-50%) rotate(45deg);z-index:1}
+.step:last-child::after{display:none}
+
+.quality{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.q .t{font-size:13.5px;color:var(--muted)}
+.q .v{font-size:24px;font-weight:700}
+.q .bar{height:6px;background:var(--surface2);border-radius:4px;margin-top:8px;position:relative;overflow:hidden}
+.q .bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px}
+.q .tg{font-size:12px;color:var(--muted);margin-top:5px}
+.q.miss .v{color:var(--danger)}
+
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.panel h3{margin:0 0 2px;font-size:15.5px;font-weight:600}
+.panel .ph{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.chart{position:relative;height:260px}
+
+/* tables */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input,.tools select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px}
+.tools input[type=search]{min-width:240px;flex:1;max-width:360px}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--muted);background:var(--surface2);position:sticky;top:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+tr.late td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.badge{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:20px;font-weight:500}
+.b-waiting{background:var(--warn-soft);color:var(--warn)}
+.b-scheduled{background:var(--info-soft);color:var(--info)}
+.b-done{background:var(--ok-soft);color:var(--ok)}
+.b-missed{background:var(--danger-soft);color:var(--danger)}
+.b-cancer{background:var(--danger-soft);color:var(--danger)}
+.b-neutral{background:var(--surface2);color:var(--muted)}
+.muted{color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin-left:auto}
+
+/* queue */
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.qhead input{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px}
+.qdate{font-size:18px;font-weight:600}
+.qgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.slot{display:grid;grid-template-columns:44px 64px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot .no{font-size:20px;font-weight:700;color:var(--accent);text-align:center}
+.slot .tm{font-size:13px;color:var(--muted)}
+.slot .nm{font-weight:500}
+.slot .meta{font-size:12.5px;color:var(--muted)}
+.slot.emptyslot{color:var(--muted);font-size:13.5px}
+.slot .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;cursor:pointer}
+.pool{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.pool:last-child{border-bottom:0}
+.qo-dhead{padding:9px 14px 4px;font-size:13px;font-weight:600;color:var(--muted);background:var(--bg)}
+.qo-day:last-child .slot:last-child{border-bottom:0}
+.score{font-size:12px;padding:1px 7px;border-radius:10px;background:var(--surface2);color:var(--muted)}
+.score.hi{background:var(--danger-soft);color:var(--danger)}
+.capbar{height:8px;background:var(--surface2);border-radius:4px;flex:1;min-width:120px;max-width:260px;overflow:hidden}
+.capbar i{display:block;height:100%;background:var(--accent)}
+
+/* drawer & modal */
+.scrim{position:fixed;inset:0;background:rgba(5,15,13,.45);z-index:70;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);z-index:80;transform:translateX(105%);transition:transform .22s ease;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 22px calc(env(safe-area-inset-bottom,0px) + 24px);border-left:1px solid var(--line)}
+.drawer.on{transform:none}
+.drawer h2{margin:0;font-size:19px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:14px;margin:14px 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.tl{list-style:none;margin:10px 0 18px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 12px 6px;font-size:14px}
+.tl li::before{content:"";position:absolute;left:-25px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--line)}
+.tl li.ok::before{background:var(--accent);border-color:var(--accent)}
+.tl li .d{font-size:12.5px;color:var(--muted)}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 24px));max-height:calc(100% - 40px);overflow-y:auto;background:var(--surface);border-radius:14px;z-index:90;display:none;border:1px solid var(--line)}
+.modal.on{display:block}
+.modal header{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:600;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.modal .mb{padding:16px 20px}
+.modal footer{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.x{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:0 4px;color:var(--muted)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.fg label.full{grid-column:1/-1}
+.fg input,.fg select,.fg textarea{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font-size:14.5px;color:var(--text)}
+.fg .inline{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+textarea.copy{width:100%;min-height:260px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface2);font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 18px;border-radius:10px;z-index:100;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+/* new-patient form, medicines, booking calendar */
+.pinfo{grid-template-columns:repeat(24,minmax(0,1fr));gap:10px 12px}
+.pinfo>label{grid-column:span var(--s,24);min-width:0}
+.pinfo>label.full{grid-column:1/-1}
+.pinfo input:not([type=checkbox]),.pinfo select{width:100%;min-width:0;height:40px}
+.pinfo>label.inline{justify-content:flex-start;font-size:14.5px}
+.fs{margin-bottom:16px}
+.fs h3{margin-bottom:12px}
+.fs h3+.ph{margin-top:-8px}
+.fg3{grid-template-columns:repeat(3,1fr)}
+.ckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px;margin:4px 0 10px}
+.ckrow{display:flex;flex-wrap:nowrap;gap:6px 18px;margin:4px 0 10px;overflow-x:auto;padding-bottom:2px}
+.ckrow>.ck{flex:0 0 auto}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sechead h3{margin:0}
+.chknone{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;cursor:pointer;padding:5px 0}
+.ck input{margin-top:5px;accent-color:var(--accent)}
+.medblock{border-left:3px solid var(--danger);background:var(--danger-soft);border-radius:0 10px 10px 0;padding:10px 14px 4px;margin-bottom:12px}
+.medblock h4,.medplan h4{margin:0 0 2px;font-size:14.5px;font-weight:600}
+.medblock .ck input{accent-color:var(--danger)}
+.medplan{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--surface2)}
+.medplan table{font-size:13.5px;background:transparent}
+.medplan th{background:transparent}
+.medplan td{white-space:normal;vertical-align:top}
+.medplan tbody tr{cursor:default}
+.medplan tbody tr:hover{background:transparent}
+.risk{color:var(--danger);font-weight:500;font-size:14px;margin:6px 0 8px}
+.calwrap{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(260px,1fr);gap:22px}
+.modal .calwrap{grid-template-columns:1fr}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.calhead b{flex:1;text-align:center;font-size:16px;font-weight:600}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calgrid .dh{font-size:12.5px;text-align:center;color:var(--muted);padding:4px 0}
+.calgrid .dh.s{color:var(--accent);font-weight:600}
+.cd{all:unset;box-sizing:border-box;min-height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:1.25;text-align:center}
+.cd.off{color:var(--muted);opacity:.45}
+.cd.sess{background:var(--accent-soft);cursor:pointer;font-weight:600}
+.cd.sess small{font-size:11.5px;font-weight:400;color:var(--muted)}
+.cd.sess:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.cd.sess.sel{background:var(--accent);color:var(--on-accent)}
+.cd.sess.sel small{color:var(--on-accent)}
+.cd.sess.full,.cd.sess.past{background:var(--surface2);cursor:not-allowed;color:var(--muted);font-weight:400;box-shadow:none}
+.cd:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.sl{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 6px;text-align:center;cursor:pointer;font-size:15px;font-weight:600}
+.sl small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+.sl:hover:not(:disabled){border-color:var(--accent)}
+.sl.sel{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sl.sel small{color:var(--on-accent)}
+.sl:disabled{background:var(--surface2);color:var(--muted);cursor:not-allowed;font-weight:400}
+.calsum{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:14.5px}
+.formfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+.formfoot #n-err{color:var(--danger);margin-right:auto;font-size:14px}
+.b-anti{background:var(--danger-soft);color:var(--danger)}
+
+@media (max-width:1100px){
+  .fg3{grid-template-columns:repeat(2,1fr)}
+  .calwrap{grid-template-columns:1fr}
+  .path{grid-template-columns:repeat(3,1fr)}
+  .step:nth-child(3){border-right:0}
+  .step:nth-child(-n+3){border-bottom:1px solid var(--line)}
+  .step:nth-child(3)::after{display:none}
+  .quality{grid-template-columns:repeat(2,1fr)}
+  .grid2,.qgrid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;top:0;bottom:0;left:0;width:264px;z-index:75;transform:translateX(-102%);transition:transform .2s;padding-top:env(safe-area-inset-top,0px)}
+  .side.open{transform:none}
+  .side{background:linear-gradient(165deg,var(--side),var(--side-2))}
+  .bgfx{display:none}
+  .burger{display:inline-block}
+  .top{padding:10px 14px;flex-wrap:wrap}
+  .wrap{padding:16px 14px 40px}
+  .path{grid-template-columns:repeat(2,1fr)}
+  .step{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)}
+  .step:nth-child(2n){border-right:0!important}
+  .step::after{display:none}
+  .fg,.fg3{grid-template-columns:1fr}
+  .pinfo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pinfo>label{grid-column:span 1}
+  .cd{min-height:46px;font-size:14px}
+  .slot{grid-template-columns:34px 1fr;}
+  .slot .tm{grid-column:2}
+  .slot .acts{grid-column:1/-1;justify-content:flex-start}
+  .top .sub{display:none}
+}
+@media (max-width:640px){.grpbody{width:min(236px,calc(100vw - 24px))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15c0-4 3-6 6-6h4a3 3 0 0 0 0-6"/><circle cx="17" cy="17" r="3"/><path d="M4 15a5 5 0 0 0 10 2"/></svg></div>
+      <div><b>คัดกรองมะเร็งลำไส้ใหญ่</b>
+      <span>ส่องกล้อง Colonoscopy · รพ.อุตรดิตถ์</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-v="new"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19a6 6 0 0 0-12 0"/><circle cx="9" cy="8" r="4"/><path d="M19 8v6M16 11h6"/></svg></span>ลงคิวผู้ป่วยใหม่</button>
+      <div class="navgrp" data-g="pt">
+        <button type="button" class="grphead" aria-expanded="true" onclick="toggleGrp('pt')">ผู้ป่วย<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="grpbody nav"><div>
+          <button data-v="patients"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>คนไข้ทั้งหมด<span class="ct" id="ct-all"></span></button>
+          <button data-v="waiting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>รอส่องกล้อง<span class="ct" id="ct-wait"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+          <div class="subwrap"><div><button data-v="waiting30" class="subnav">รอมากกว่า 30 วัน<span class="ct" id="ct-w30"></span></button><button data-v="waiting60" class="subnav">รอมากกว่า 60 วัน<span class="ct" id="ct-w60"></span></button><button data-v="waiting90" class="subnav">รอมากกว่า 90 วัน<span class="ct" id="ct-w90"></span></button><button data-v="waiting120" class="subnav">รอมากกว่า 120 วัน<span class="ct" id="ct-w120"></span></button></div></div>
+          <button data-v="done"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>ได้ส่องแล้ว<span class="ct" id="ct-done"></span></button>
+        </div></div>
+      </div>
+      <div class="navgrp" data-g="endo">
+        <button type="button" class="grphead" aria-expanded="true" onclick="toggleGrp('endo')">ห้องส่องกล้อง<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="grpbody nav"><div>
+          <button data-v="queue"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h2M8 17h2M14 13h2"/></svg></span>จัดลำดับการตรวจ<span class="ct" id="ct-q"></span></button>
+          <button data-v="docq"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span>จัดลำดับคิวโดยแพทย์</button>
+          <button data-v="qoverview"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg></span>ลำดับคิวการตรวจ</button>
+        </div></div>
+      </div>
+      <div class="navgrp" data-g="sys">
+        <button type="button" class="grphead" aria-expanded="true" onclick="toggleGrp('sys')">ระบบ<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+        <div class="grpbody nav"><div>
+          <button data-v="backup"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg></span>สำรองข้อมูล</button>
+          <button data-v="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>ตั้งค่าระบบ</button>
+        </div></div>
+      </div>
+      <div class="navlabel">ภาพรวม</div>
+      <button data-v="dashboard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Dashboard</button>
+    </nav>
+    <div class="side-foot" id="sidefoot"></div>
+  </aside>
+
+  <main id="main">
+    <div class="top">
+      <button class="burger" aria-label="เปิดเมนู" onclick="toggleSide()">☰</button>
+      <div>
+        <h1 id="title">Dashboard</h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+      <div class="grow"></div>
+      <select class="themesel" id="themeSel" aria-label="สลับธีม" onchange="setTheme(this.value)">
+        <option value="default">ธีมเริ่มต้น</option>
+        <option value="flint">Modern Flint</option>
+        <option value="orange">ส้ม (Orange)</option>
+        <option value="dark">มืด</option>
+      </select>
+      <span class="mock" id="mockbadge">ข้อมูลจำลอง</span>
+      <button class="btn pri act-new" onclick="location.hash='new'">+ ลงคิวผู้ป่วยใหม่</button>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
+<aside class="drawer" id="drawer" aria-label="รายละเอียดผู้ป่วย"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+<div class="login" id="login" hidden></div>
+
+<script>
+/* ---------- utilities ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/86400000);
+/* รอบส่องกล้อง: วันจันทร์และวันอังคาร ช่วงบ่าย 13:00–15:00 น. วันละ 10 คิว */
+let SESSION_DAYS=[1,2];
+const weekday=s=>{const d=parse(s);while(!SESSION_DAYS.includes(d.getDay()))d.setDate(d.getDate()+1);return iso(d)};
+const prevWeekday=s=>{const d=parse(s);while(!SESSION_DAYS.includes(d.getDay()))d.setDate(d.getDate()-1);return iso(d)};
+const TODAY=iso(new Date());
+const thDate=s=>s?parse(s).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'–';
+const thLong=s=>parse(s).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let seed=1;
+const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const wpick=a=>{const t=a.reduce((s,x)=>s+x[1],0);let r=rnd()*t;for(const x of a){r-=x[1];if(r<=0)return x[0]}return a[a.length-1][0]};
+
+/* ---------- reference data ---------- */
+let DISTRICTS=[
+ {d:'เมืองอุตรดิตถ์',h:'รพ.อุตรดิตถ์ (OPD)',s:['รพ.สต.บ้านป่าเซ่า','รพ.สต.คุ้งตะเภา','รพ.สต.วังกะพี้','รพ.สต.บ้านด่าน']},
+ {d:'ลับแล',h:'รพ.ลับแล',s:['รพ.สต.แม่พูล','รพ.สต.นานกกก','รพ.สต.ฝายหลวง']},
+ {d:'ตรอน',h:'รพ.ตรอน',s:['รพ.สต.บ้านแก่ง','รพ.สต.หาดสองแคว']},
+ {d:'พิชัย',h:'รพ.พิชัย',s:['รพ.สต.ท่ามะเฟือง','รพ.สต.ไร่อ้อย','รพ.สต.นายาง']},
+ {d:'ทองแสนขัน',h:'รพ.ทองแสนขัน',s:['รพ.สต.ผักขวง','รพ.สต.บ่อทอง']},
+ {d:'ท่าปลา',h:'รพ.ท่าปลา',s:['รพ.สต.ร่วมจิต','รพ.สต.จริม']},
+ {d:'น้ำปาด',h:'รพ.น้ำปาด',s:['รพ.สต.แสนตอ','รพ.สต.บ้านฝาย']},
+ {d:'ฟากท่า',h:'รพ.ฟากท่า',s:['รพ.สต.สองคอน','รพ.สต.บ้านเสี้ยว']},
+ {d:'บ้านโคก',h:'รพ.บ้านโคก',s:['รพ.สต.บ่อเบี้ย','รพ.สต.นาขุม']}
+];
+let ENDO=['นพ.วิชัย ส. (ศัลยกรรม)','พญ.อรุณี ก. (ศัลยกรรม)','นพ.ธนา ร. (อายุรกรรม GI)'];
+const STATUS={waiting:'รอนัด',scheduled:'นัดแล้ว',done:'ส่องแล้ว',missed:'ไม่มา/ยกเลิก'};
+const FIND={normal:'ปกติ',hyper:'Hyperplastic polyp',adenoma:'Adenoma 1–2 ก้อน (<10 มม.)',adenoma3:'Adenoma ≥3 ก้อน',advanced:'Advanced adenoma',cancer:'สงสัยมะเร็งลำไส้ใหญ่',benign:'Hemorrhoid / Diverticulosis'};
+const PLAN={normal:'ตรวจซ้ำ 10 ปี',hyper:'ตรวจซ้ำ 10 ปี',adenoma:'ส่องซ้ำ 7–10 ปี',adenoma3:'ส่องซ้ำ 3–5 ปี',advanced:'ส่องซ้ำ 3 ปี',cancer:'ส่งต่อศัลยกรรม / ทีม MDT',benign:'ตรวจซ้ำ 10 ปี / รักษาตามอาการ'};
+const NEOPLASIA=['adenoma','adenoma3','advanced','cancer'];
+const BIOPSY=['hyper','adenoma','adenoma3','advanced','cancer'];
+const INDIC=['FIT positive','มีอาการเตือน','ประวัติครอบครัว'];
+let CAP=10, SLOT_START=13*60, SLOT_MIN=12; const BOOK_MONTHS=6;
+const COMORBID=[['dm','เบาหวาน'],['ht','ความดันโลหิตสูง'],['dlp','ไขมันในเลือดสูง'],['ihd','โรคหัวใจขาดเลือด'],['stent','ใส่ขดลวดหลอดเลือดหัวใจ (stent)'],
+  ['af','หัวใจเต้นผิดจังหวะ (AF)'],['valve','ลิ้นหัวใจเทียม'],['stroke','โรคหลอดเลือดสมอง'],['vte','ลิ่มเลือดอุดตัน (DVT / PE)'],['ckd','โรคไตเรื้อรัง'],['liver','โรคตับ / ตับแข็ง'],['copd','หอบหืด / COPD']];
+const HIGH_THROMBO=['stent','valve','af','vte'];
+/* last = ทานยามื้อสุดท้ายกี่วันก่อนวันส่อง (null = ไม่กำหนดวัน) */
+const MEDS=[
+  {k:'aspirin',n:'Aspirin',g:'ap',last:null,adv:'ใช้ต่อได้ตามปกติ'},
+  {k:'clopidogrel',n:'Clopidogrel',g:'ap',last:6,adv:'หยุด 5 วันก่อนส่อง'},
+  {k:'ticagrelor',n:'Ticagrelor',g:'ap',last:6,adv:'หยุด 5 วันก่อนส่อง'},
+  {k:'prasugrel',n:'Prasugrel',g:'ap',last:8,adv:'หยุด 7 วันก่อนส่อง'},
+  {k:'cilostazol',n:'Cilostazol',g:'ap',last:null,adv:'ปรึกษาแพทย์ผู้สั่งยา'},
+  {k:'warfarin',n:'Warfarin',g:'ac',last:6,adv:'หยุด 5 วัน ตรวจ INR ก่อนส่อง (เป้า < 1.5)'},
+  {k:'rivaroxaban',n:'Rivaroxaban',g:'ac',last:3,adv:'ทานมื้อสุดท้าย 3 วันก่อนส่อง'},
+  {k:'apixaban',n:'Apixaban',g:'ac',last:3,adv:'ทานมื้อสุดท้าย 3 วันก่อนส่อง'},
+  {k:'edoxaban',n:'Edoxaban',g:'ac',last:3,adv:'ทานมื้อสุดท้าย 3 วันก่อนส่อง'},
+  {k:'dabigatran',n:'Dabigatran',g:'ac',last:3,adv:'ทานมื้อสุดท้าย 3 วันก่อนส่อง (CrCl 30–49 เลื่อนเป็น 5 วัน)'},
+  {k:'enoxaparin',n:'Enoxaparin (ขนาดรักษา)',g:'ac',last:1,adv:'ฉีดเข็มสุดท้าย 24 ชั่วโมงก่อนส่อง'}];
+const MED=Object.fromEntries(MEDS.map(m=>[m.k,m]));
+const antiMeds=p=>(p.meds||[]).filter(k=>MED[k]&&MED[k].g!=='ot');
+const antiBadge=p=>{const a=antiMeds(p);return a.length?` <span class="badge b-anti" title="ยาต้านเกล็ดเลือด / ยาละลายลิ่มเลือด">${a.map(k=>MED[k].n.replace(' (ขนาดรักษา)','')).join(', ')}</span>`:''};
+
+/* ---------- mock data ---------- */
+function generate(){
+  seed=20261105;
+  const fm=['สมชาย','ประเสริฐ','บุญมี','สมบัติ','วิรัตน์','สุรชัย','ทองดี','มานพ','ชาญ','อำนาจ','สมพงษ์','ประยูร','เสถียร','วิชัย','สุทิน','บุญส่ง'];
+  const ff=['สมศรี','มาลี','ประนอม','สุนีย์','บัวผัน','จันทร์เพ็ญ','อำไพ','ทองใบ','วันเพ็ญ','รัตนา','ลำดวน','พิมพ์ใจ','นงลักษณ์','บุญมา','สมปอง','คำปุน'];
+  const ln=['ใจดี','แก้วมณี','ทองคำ','ศรีสุข','พรหมมา','อินทร์แก้ว','จันทร์หอม','สุขเจริญ','คำมูล','ปัญญาดี','วงศ์ใหญ่','เรือนแก้ว','สิทธิชัย','มั่นคง','ผาสุข','บุญยืน'];
+  const P=[],cap={};
+  const take=s=>{let d=weekday(s);while((cap[d]||0)>=CAP)d=weekday(addDays(d,1));cap[d]=(cap[d]||0)+1;return d};
+  for(let i=0;i<88;i++){
+    const male=rnd()<0.48, D=pick(DISTRICTS), ut=rnd()<0.62?'รพ.สต.':'รพช.';
+    const ago=ri(0,185), referDate=addDays(TODAY,-ago);
+    const ir=rnd(), indication=ir<0.82?INDIC[0]:ir<0.93?INDIC[1]:INDIC[2];
+    const prefix=male?'นาย':'นาง',firstName=pick(male?fm:ff),lastName=pick(ln),age=ri(50,70);
+    const cm=[];if(rnd()<0.45)cm.push('ht');if(rnd()<0.25)cm.push('dm');if(rnd()<0.35)cm.push('dlp');
+    if(rnd()<0.07){cm.push('ihd');if(rnd()<0.6)cm.push('stent')}if(rnd()<0.04)cm.push('af');if(rnd()<0.03)cm.push('stroke');if(rnd()<0.04)cm.push('ckd');
+    const md=[];
+    if(cm.includes('stent')){md.push('aspirin','clopidogrel')}else if(cm.includes('stroke')||cm.includes('ihd')||rnd()<0.12)md.push('aspirin');
+    if(cm.includes('af'))md.push(pick(['warfarin','rivaroxaban','apixaban']));
+    const tb=(pick(D.s)||'').replace('รพ.สต.','').replace('บ้าน','');
+    const p={id:'P'+(1001+i),hn:String(ri(100000,989999)).padStart(9,'0'),prefix,firstName,lastName,
+      name:prefix+' '+firstName+' '+lastName,sex:male?'ชาย':'หญิง',age,
+      address:`${ri(1,240)} หมู่ ${ri(1,12)} ต.${tb} อ.${D.d} จ.อุตรดิตถ์`,comorbid:cm,comorbidOther:'',meds:md,medsOther:'',
+      medPlan:md.some(k=>MED[k].g!=='ot')?(rnd()<0.5?'confirmed':'pending'):'',
+      phone:'08'+ri(1,9)+'-xxx-'+ri(1000,9999),district:D.d,unitType:ut,unit:ut==='รพ.สต.'?pick(D.s):D.h,
+      referDate,fitDate:addDays(referDate,-ri(4,21)),indication,symptoms:indication===INDIC[1]||rnd()<0.1,
+      status:'waiting',apptDate:null,queueNo:null,prep:false,ssj:false,note:''};
+    let st;
+    if(ago>75)st=rnd()<0.87?'done':'missed';
+    else if(ago>30){const r=rnd();st=r<0.5?'done':r<0.8?'scheduled':r<0.95?'waiting':'missed'}
+    else st=rnd()<0.55?'waiting':'scheduled';
+    p.status=st;
+    if(st==='scheduled'){p.apptDate=take(addDays(TODAY,pick([0,0,0,1,1,4,5,6,7,11,12,13,18,19,20])));p.prep=rnd()<0.6}
+    if(st==='missed'){let a=prevWeekday(addDays(referDate,ri(14,40)));if(a>=TODAY)a=prevWeekday(addDays(TODAY,-2));p.apptDate=a;p.note=pick(['ไม่มาตามนัด ติดต่อไม่ได้','ปฏิเสธการส่องกล้อง','ย้ายที่อยู่ ส่งตรวจที่อื่น'])}
+    if(st==='done'){
+      let pd=addDays(referDate,ri(12,82));if(pd>=TODAY)pd=addDays(TODAY,-ri(1,6));pd=prevWeekday(pd);if(pd<referDate)pd=referDate;
+      const f=wpick([['normal',35],['hyper',11],['adenoma',22],['adenoma3',7],['advanced',10],['cancer',6],['benign',9]]);
+      let path='–';
+      if(BIOPSY.includes(f)){
+        if(diff(pd,TODAY)<14&&rnd()<0.8)path='รอผล';
+        else path={hyper:'Hyperplastic polyp',adenoma:'Tubular adenoma',adenoma3:'Tubular adenoma',advanced:pick(['Tubulovillous adenoma','TA with high-grade dysplasia','Tubular adenoma ≥10 มม.']),cancer:pick(['Adenocarcinoma','Adenocarcinoma, moderately diff.'])}[f];
+      }
+      Object.assign(p,{procDate:pd,endoscopist:pick(ENDO),bbps:wpick([[9,20],[8,24],[7,20],[6,20],[5,8],[4,5],[3,3]]),
+        cecum:rnd()<0.94,withdrawal:ri(6,15),findings:f,polyps:{normal:0,benign:0,hyper:ri(1,2),adenoma:ri(1,2),adenoma3:ri(3,5),advanced:ri(1,3),cancer:1}[f],
+        path,plan:PLAN[f],ssj:diff(pd,TODAY)>10?rnd()<0.88:rnd()<0.25,apptDate:pd});
+    }
+    P.push(p);
+  }
+  const dates=[...new Set(P.filter(p=>p.status==='scheduled').map(p=>p.apptDate))];
+  dates.forEach(d=>P.filter(p=>p.status==='scheduled'&&p.apptDate===d).forEach((p,i)=>p.queueNo=i+1));
+  return {patients:P,settings:{capacity:CAP,targetDays:60}};
+}
+
+const KEY='colonoscopy-uttaradit-v2';
+function setTheme(t){
+  if(t&&t!=='default')document.documentElement.setAttribute('data-theme',t);
+  else document.documentElement.removeAttribute('data-theme');
+  try{localStorage.setItem(KEY+'-theme',t||'default')}catch(e){}
+  const sel=document.getElementById('themeSel');if(sel)sel.value=t||'default';
+}
+(function(){let t='default';try{t=localStorage.getItem(KEY+'-theme')||'default'}catch(e){}setTheme(t)})();
+let DB;
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
+const DEF_UNITS=JSON.parse(JSON.stringify(DISTRICTS)),DEF_ENDO=ENDO.slice();
+const DAYN=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const toMin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
+function normSettings(){
+  DB.settings=Object.assign({capacity:10,targetDays:60,days:[1,2],start:'13:00',end:'15:00',endoscopists:DEF_ENDO.slice(),
+    units:JSON.parse(JSON.stringify(DEF_UNITS)),users:[],mode:'demo',lastBackup:null,liveSince:null},DB.settings||{});
+  applySettings();
+  if(!Array.isArray(DB.settings.docSessions))DB.settings.docSessions=DB.settings.mode==='demo'?seedDocSessions():[];
+}
+function seedDocSessions(){
+  const out=[],docs=[ENDO[0],ENDO[2]||ENDO[1]||ENDO[0]];let d=weekday(TODAY);
+  for(let k=0;k<4;k++){
+    docs.forEach((doc,j)=>out.push({id:'s'+k+j+Date.now().toString(36),date:d,doctor:doc,start:DB.settings.start,end:DB.settings.end,cap:Math.ceil(CAP/2)}));
+    DB.patients.filter(p=>p.status==='scheduled'&&p.apptDate===d).sort((a,b)=>a.queueNo-b.queueNo).slice(0,6)
+      .forEach((p,i)=>{p.doctor=docs[i%2];p.docOrder=Math.floor(i/2)+1});
+    d=weekday(addDays(d,1));
+  }
+  return out;
+}
+function applySettings(){
+  const st=DB.settings;
+  SESSION_DAYS=st.days.length?st.days.map(Number):[1];CAP=Math.max(1,+st.capacity||10);
+  SLOT_START=toMin(st.start);SLOT_MIN=Math.max(1,Math.floor((toMin(st.end)-SLOT_START)/CAP));
+  ENDO=st.endoscopists;DISTRICTS=st.units;
+}
+const sessDays=()=>SESSION_DAYS.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DAYN[d]).join(' / ');
+const timeText=()=>`${DB.settings.start}–${DB.settings.end} น.`;
+const sessText=()=>`วัน${sessDays()} เวลา ${timeText()} วันละ ${CAP} คิว`;
+if(!DB||!Array.isArray(DB.patients)){DB={patients:generate().patients,settings:null}}
+normSettings();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('บันทึกข้อมูลในเครื่องไม่สำเร็จ พื้นที่เบราว์เซอร์อาจเต็ม')}};
+save();
+function resetData(){if(!confirm('สร้างข้อมูลจำลองชุดใหม่ ข้อมูลผู้ป่วยที่บันทึกไว้ในเครื่องนี้จะถูกแทนที่'))return;DB.patients=generate().patients;DB.settings.mode='demo';DB.settings.docSessions=seedDocSessions();save();render();toast('สร้างข้อมูลจำลองใหม่แล้ว')}
+
+/* ---------- derived ---------- */
+const P=()=>USER&&USER.role==='unit'?DB.patients.filter(p=>p.unit===USER.unit):DB.patients;
+const byId=id=>DB.patients.find(p=>p.id===id);
+const waitDays=p=>diff(p.referDate,p.status==='done'?p.procDate:TODAY);
+const score=p=>waitDays(p)+(p.symptoms?30:0)+(p.age>=65?5:0)+(p.indication==='ประวัติครอบครัว'?5:0);
+const queueFor=d=>P().filter(p=>p.status==='scheduled'&&p.apptDate===d).sort((a,b)=>a.queueNo-b.queueNo);
+const inSlot=(d,n)=>DB.patients.find(p=>p.apptDate===d&&p.queueNo===n&&(p.status==='scheduled'||p.status==='done'));
+const taken=(d,except)=>DB.patients.filter(p=>p.apptDate===d&&p.queueNo&&(p.status==='scheduled'||p.status==='done')&&p.id!==except).map(p=>p.queueNo);
+const freeSlots=(d,except)=>{const t=taken(d,except);return Array.from({length:CAP},(_,i)=>i+1).filter(n=>!t.includes(n))};
+const slotTime=n=>{const m=SLOT_START+(n-1)*SLOT_MIN;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const badge=s=>`<span class="badge b-${s}">${STATUS[s]}</span>`;
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+
+/* ---------- routing ---------- */
+const VIEWS={new:['ลงคิวผู้ป่วยใหม่','ลงทะเบียนผู้ป่วยส่งต่อ พร้อมเลือกวันและเวลาส่องกล้อง'],
+  dashboard:['Dashboard','ภาพรวมการคัดกรองและส่องกล้องลำไส้ใหญ่ ส่งรายงาน สสจ.อุตรดิตถ์'],
+  patients:['คนไข้ทั้งหมด','ผู้ป่วยที่ส่งต่อจาก รพ.สต. และ รพช. ทุกสถานะ'],
+  waiting:['รอส่องกล้อง','ผู้ป่วยที่ยังไม่ได้ส่องกล้อง เรียงตามความเร่งด่วน'],
+  done:['ได้ส่องแล้ว','ผลการส่องกล้อง ผลชิ้นเนื้อ และการรายงาน สสจ.'],
+  waiting30:['รอส่องกล้องมากกว่า 30 วัน','นับจากวันส่งต่อถึงวันนี้ ทั้งที่ยังไม่ได้นัดและนัดแล้ว'],
+  waiting60:['รอส่องกล้องมากกว่า 60 วัน','นับจากวันส่งต่อถึงวันนี้ ทั้งที่ยังไม่ได้นัดและนัดแล้ว'],
+  waiting90:['รอส่องกล้องมากกว่า 90 วัน','นับจากวันส่งต่อถึงวันนี้ ทั้งที่ยังไม่ได้นัดและนัดแล้ว'],
+  waiting120:['รอส่องกล้องมากกว่า 120 วัน','นับจากวันส่งต่อถึงวันนี้ ทั้งที่ยังไม่ได้นัดและนัดแล้ว'],
+  queue:['จัดลำดับการตรวจ',''],
+  docq:['จัดลำดับคิวโดยแพทย์','กำหนดรอบของแพทย์แต่ละคน แล้วแบ่งผู้ป่วยในวันนั้นให้แพทย์'],
+  qoverview:['ลำดับคิวการตรวจ','ภาพรวมคิวที่นัดไว้ตามช่วงเวลา พร้อมรายชื่อผู้ป่วยที่รอตรวจ'],
+  backup:['สำรองข้อมูล','ส่งออกเป็น Excel สำรองและกู้คืนข้อมูลทั้งระบบ'],
+  settings:['ตั้งค่าระบบ','รอบส่องกล้อง แพทย์ หน่วยบริการ ผู้ใช้งาน และการล้างข้อมูลจำลอง']};
+let GRP={pt:false,endo:false,sys:false};
+try{Object.assign(GRP,JSON.parse(localStorage.getItem(KEY+'-grp'))||{})}catch(e){}
+/* Each group's flyout body is moved out to <body> so it can slide open beside its header
+   like a sliding door, without being clipped by the sidebar's own scroll area. */
+const FLY={};
+document.querySelectorAll('.navgrp').forEach(g=>{
+  const b=g.querySelector('.grpbody');b.dataset.g=g.dataset.g;document.body.appendChild(b);FLY[g.dataset.g]=b;
+});
+function placeFly(g){
+  const head=document.querySelector(`.navgrp[data-g="${g}"] .grphead`),body=FLY[g];
+  if(!head||!body)return;
+  const r=head.getBoundingClientRect(),w=body.offsetWidth||236;
+  let left=r.right+12;if(left+w>window.innerWidth-8)left=Math.max(8,window.innerWidth-w-8);
+  const h=Math.min(body.scrollHeight,window.innerHeight*0.7);
+  let top=r.top;top=Math.min(top,Math.max(8,window.innerHeight-8-h));
+  body.style.left=left+'px';body.style.top=top+'px';
+}
+function grpSync(){document.querySelectorAll('.navgrp').forEach(g=>{
+  const o=!!GRP[g.dataset.g];g.classList.toggle('open',o);g.querySelector('.grphead').setAttribute('aria-expanded',o);
+  const body=FLY[g.dataset.g];if(body){body.classList.toggle('open',o);if(o)placeFly(g.dataset.g)}
+})}
+function toggleGrp(g){
+  const next=!GRP[g];Object.keys(GRP).forEach(k=>GRP[k]=false);GRP[g]=next;
+  try{localStorage.setItem(KEY+'-grp',JSON.stringify(GRP))}catch(e){}grpSync();
+}
+window.addEventListener('resize',()=>Object.keys(GRP).forEach(g=>GRP[g]&&placeFly(g)));
+const WAITV={waiting30:30,waiting60:60,waiting90:90,waiting120:120};
+let view='dashboard',qDate=weekday(TODAY);
+const F={within:0,q:'',district:'',status:'',unitType:'',finding:'',pathPending:false,ssj:''};
+function current(){const h=location.hash.slice(1);if(VIEWS[h]&&can(h.replace(/\d+$/,'')))return h;return can('new')?'new':'dashboard'}
+window.addEventListener('hashchange',()=>{render();document.getElementById('main').scrollTop=0});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){
+  if(b.dataset.v==='waiting'){const gb=b.closest('.grpbody'),open=WAITV[view]?true:!gb.classList.contains('wopen');
+    gb.classList.toggle('wopen',open);b.setAttribute('aria-expanded',open);location.hash='waiting';placeFly(gb.dataset.g);return}
+  const grp=b.closest('.navgrp')||(b.closest('.grpbody')&&document.querySelector(`.navgrp[data-g="${b.closest('.grpbody').dataset.g}"]`));
+  if(grp&&GRP[grp.dataset.g]){GRP[grp.dataset.g]=false;try{localStorage.setItem(KEY+'-grp',JSON.stringify(GRP))}catch(e){}}
+  location.hash=b.dataset.v;document.getElementById('side').classList.remove('open');scrimSync();grpSync();return}
+  if(e.target.closest('.navgrp')||e.target.closest('.grpbody'))return;
+  let changed=false;Object.keys(GRP).forEach(k=>{if(GRP[k]){GRP[k]=false;changed=true}});
+  if(changed){try{localStorage.setItem(KEY+'-grp',JSON.stringify(GRP))}catch(e){}grpSync()}
+});
+
+function render(){
+  view=current();
+  document.querySelectorAll('button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  grpSync();
+  if(WAITV[view]&&FLY.pt){FLY.pt.classList.add('wopen');const wb=FLY.pt.querySelector('[data-v="waiting"]');if(wb)wb.setAttribute('aria-expanded','true')}
+  document.getElementById('title').textContent=VIEWS[view][0];
+  document.getElementById('subtitle').textContent=view==='queue'?sessText():VIEWS[view][1];
+  document.title=VIEWS[view][0]+' – คัดกรองส่องกล้อง รพ.อุตรดิตถ์';
+  const all=P();
+  document.getElementById('ct-all').textContent=all.length;
+  document.getElementById('ct-wait').textContent=all.filter(p=>p.status==='waiting'||p.status==='scheduled').length;
+  document.getElementById('ct-done').textContent=all.filter(p=>p.status==='done').length;
+  document.getElementById('ct-q').textContent=queueFor(weekday(TODAY)).length;
+  const pend=all.filter(p=>p.status==='waiting'||p.status==='scheduled');
+  Object.entries(WAITV).forEach(([k,d])=>document.getElementById('ct-w'+d).textContent=pend.filter(p=>waitDays(p)>d).length);
+  document.getElementById('mockbadge').hidden=DB.settings.mode!=='demo';
+  ({new:rNew,dashboard:rDash,patients:rPatients,waiting:rWaiting,waiting30:rWaiting,waiting60:rWaiting,waiting90:rWaiting,waiting120:rWaiting,
+    done:rDone,queue:rQueue,docq:rDocQ,qoverview:rQOverview,backup:rBackup,settings:rSettings})[view]();
+}
+
+/* ---------- dashboard ---------- */
+let charts={};
+function rDash(){
+  const all=P(),T=DB.settings.targetDays;
+  const waiting=all.filter(p=>p.status==='waiting'),sched=all.filter(p=>p.status==='scheduled');
+  const done=all.filter(p=>p.status==='done'),missed=all.filter(p=>p.status==='missed');
+  const pathWait=done.filter(p=>p.path==='รอผล'),ssjWait=done.filter(p=>!p.ssj);
+  const late=[...waiting,...sched].filter(p=>waitDays(p)>T);
+  const cecum=pct(done.filter(p=>p.cecum).length,done.length);
+  const adr=pct(done.filter(p=>NEOPLASIA.includes(p.findings)).length,done.length);
+  const prep=pct(done.filter(p=>p.bbps>=6).length,done.length);
+  const inT=pct(done.filter(p=>waitDays(p)<=T).length,done.length);
+  const avgW=done.length?Math.round(done.reduce((s,p)=>s+waitDays(p),0)/done.length):0;
+  const cancer=done.filter(p=>p.findings==='cancer').length;
+  const q=(t,v,target,tl)=>`<div class="q ${v<target?'miss':''}"><div class="t">${t}</div><div class="v">${v}%</div>
+    <div class="bar"><i style="width:${Math.min(v,100)}%"></i></div><div class="tg">${tl}</div></div>`;
+
+  const dist=DISTRICTS.map(D=>{const r=all.filter(p=>p.district===D.d);const dn=r.filter(p=>p.status==='done');
+    return{d:D.d,n:r.length,done:dn.length,pend:r.filter(p=>p.status==='waiting'||p.status==='scheduled').length,
+    miss:r.filter(p=>p.status==='missed').length,neo:dn.filter(p=>NEOPLASIA.includes(p.findings)&&p.findings!=='cancer').length,ca:dn.filter(p=>p.findings==='cancer').length}});
+
+  const follow=[...late.map(p=>({p,why:`รอ ${waitDays(p)} วัน เกินเป้าหมาย`})),
+    ...done.filter(p=>p.findings==='cancer').map(p=>({p,why:'สงสัยมะเร็ง ติดตามการส่งต่อ'})),
+    ...missed.map(p=>({p,why:p.note||'ไม่มาตามนัด'}))].slice(0,12);
+
+  document.getElementById('view').innerHTML=`
+  <section class="path" aria-label="เส้นทางผู้ป่วยคัดกรอง">
+    <div class="step"><div class="n">1 ส่งต่อ</div><div class="v">${all.length}</div><div class="l">ผู้ป่วยส่งต่อ</div><div class="h">FIT+ / อาการเตือน</div></div>
+    <div class="step ${waiting.length?'alert':''}"><div class="n">2 รอนัด</div><div class="v">${waiting.length}</div><div class="l">ยังไม่ได้นัด</div><div class="h">${late.length} ราย รอเกิน ${T} วัน</div></div>
+    <div class="step"><div class="n">3 นัดแล้ว</div><div class="v">${sched.length}</div><div class="l">อยู่ในคิว</div><div class="h">วันนี้ ${queueFor(weekday(TODAY)).length} ราย</div></div>
+    <div class="step"><div class="n">4 ส่องกล้อง</div><div class="v">${done.length}</div><div class="l">ส่องแล้ว</div><div class="h">รอเฉลี่ย ${avgW} วัน</div></div>
+    <div class="step ${pathWait.length?'alert':''}"><div class="n">5 ผลชิ้นเนื้อ</div><div class="v">${pathWait.length}</div><div class="l">รอผลชิ้นเนื้อ</div><div class="h">สงสัยมะเร็ง ${cancer} ราย</div></div>
+    <div class="step ${ssjWait.length?'alert':''}"><div class="n">6 รายงาน สสจ.</div><div class="v">${ssjWait.length}</div><div class="l">ยังไม่รายงาน</div><div class="h">ไม่มา/ยกเลิก ${missed.length} ราย</div></div>
+  </section>
+  <section class="quality">
+    ${q('ส่องถึง Cecum (Cecal intubation)',cecum,90,'เป้าหมาย ≥ 90%')}
+    ${q('ตรวจพบ Adenoma (ADR)',adr,25,'เป้าหมาย ≥ 25%')}
+    ${q('เตรียมลำไส้ดี (BBPS ≥ 6)',prep,90,'เป้าหมาย ≥ 90%')}
+    ${q(`ได้ส่องภายใน ${T} วันหลังส่งต่อ`,inT,80,'เป้าหมายภายใน รพ. ≥ 80% (ปรับได้)')}
+  </section>
+  <div class="grid2">
+    <div class="panel"><h3>ส่งต่อและส่องกล้องรายเดือน</h3><div class="ph">จำนวนผู้ป่วยที่ส่งต่อเข้ามา เทียบกับที่ได้ส่องกล้อง</div><div class="chart"><canvas id="cMonth"></canvas></div></div>
+    <div class="panel"><h3>ผลการส่องกล้อง</h3><div class="ph">${done.length} ราย ที่ส่องแล้ว</div><div class="chart"><canvas id="cFind"></canvas></div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>สถานะรายอำเภอ</h3><div class="ph">ตามหน่วยบริการที่ส่งต่อ</div><div class="chart"><canvas id="cDist"></canvas></div></div>
+    <div class="panel"><h3>ระยะเวลารอส่องกล้อง</h3><div class="ph">นับจากวันส่งต่อ</div><div class="chart"><canvas id="cWait"></canvas></div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>สรุปรายอำเภอสำหรับรายงาน สสจ.อุตรดิตถ์</h3><div class="ph">ข้อมูลสะสม ณ ${thDate(TODAY)}</div>
+      <div class="tbl" style="border:0"><table><thead><tr><th>อำเภอ</th><th class="num">ส่งต่อ</th><th class="num">ส่องแล้ว</th><th class="num">ร้อยละ</th><th class="num">รอ</th><th class="num">ไม่มา</th><th class="num">Adenoma</th><th class="num">มะเร็ง</th></tr></thead>
+      <tbody>${dist.map(r=>`<tr style="cursor:default"><td>${r.d}</td><td class="num">${r.n}</td><td class="num">${r.done}</td><td class="num">${pct(r.done,r.n)}</td><td class="num">${r.pend}</td><td class="num">${r.miss}</td><td class="num">${r.neo}</td><td class="num">${r.ca}</td></tr>`).join('')}
+      <tr style="cursor:default;font-weight:600"><td>รวม</td><td class="num">${all.length}</td><td class="num">${done.length}</td><td class="num">${pct(done.length,all.length)}</td><td class="num">${waiting.length+sched.length}</td><td class="num">${missed.length}</td><td class="num">${dist.reduce((s,r)=>s+r.neo,0)}</td><td class="num">${cancer}</td></tr></tbody></table></div>
+      <div style="margin-top:10px"><button class="btn sm" onclick="ssjReport()">คัดลอกสรุปส่ง สสจ.</button></div>
+    </div>
+    <div class="panel"><h3>ต้องติดตาม</h3><div class="ph">ผู้ป่วยที่ควรประสาน รพ.สต./รพช. ต่อ</div>
+      ${follow.length?`<div class="tbl" style="border:0"><table><tbody>${follow.map(({p,why})=>`<tr onclick="openDrawer('${p.id}')"><td>${esc(p.name)}<div class="muted" style="font-size:12.5px">${esc(p.unit)}</div></td><td style="white-space:normal">${esc(why)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ไม่มีผู้ป่วยที่ต้องติดตาม</div>'}
+    </div>
+  </div>`;
+  drawCharts(all,done,dist,T);
+}
+
+function drawCharts(all,done,dist,T){
+  if(!window.Chart)return;
+  Object.values(charts).forEach(c=>c.destroy());charts={};
+  const text=css('--muted'),grid=css('--line');
+  Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;
+  Chart.defaults.color=text;
+  const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:12,boxHeight:12}}},
+    scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:grid},ticks:{precision:0}}}};
+  const months=[];for(let i=6;i>=0;i--){const d=parse(TODAY);d.setDate(1);d.setMonth(d.getMonth()-i);months.push(iso(d).slice(0,7))}
+  const mLabel=m=>parse(m+'-01').toLocaleDateString('th-TH',{month:'short',year:'2-digit'});
+  charts.m=new Chart(document.getElementById('cMonth'),{type:'bar',data:{labels:months.map(mLabel),datasets:[
+    {label:'ส่งต่อ',data:months.map(m=>all.filter(p=>p.referDate.startsWith(m)).length),backgroundColor:css('--c6'),borderRadius:4},
+    {label:'ส่องกล้อง',data:months.map(m=>done.filter(p=>p.procDate.startsWith(m)).length),backgroundColor:css('--c1'),borderRadius:4}]},options:base});
+  const fk=Object.keys(FIND);
+  charts.f=new Chart(document.getElementById('cFind'),{type:'doughnut',data:{labels:fk.map(k=>FIND[k]),datasets:[{data:fk.map(k=>done.filter(p=>p.findings===k).length),
+    backgroundColor:[css('--c6'),css('--c3'),css('--c1'),css('--c5'),css('--c2'),css('--c4'),'#b8c4c0'],borderColor:css('--surface'),borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{boxWidth:12,boxHeight:12,font:{size:12}}}}}});
+  charts.d=new Chart(document.getElementById('cDist'),{type:'bar',data:{labels:dist.map(r=>r.d.replace('เมืองอุตรดิตถ์','เมืองฯ')),datasets:[
+    {label:'ส่องแล้ว',data:dist.map(r=>r.done),backgroundColor:css('--c1')},
+    {label:'รอส่อง',data:dist.map(r=>r.pend),backgroundColor:css('--c2')},
+    {label:'ไม่มา/ยกเลิก',data:dist.map(r=>r.miss),backgroundColor:css('--c4')}]},
+    options:{...base,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:grid},ticks:{precision:0}}}}});
+  const bk=[[0,30,'≤30 วัน'],[31,T,`31–${T} วัน`],[T+1,90,`${T+1}–90 วัน`],[91,9999,'>90 วัน']];
+  const pend=all.filter(p=>p.status==='waiting'||p.status==='scheduled');
+  const cnt=(arr,[a,b])=>arr.filter(p=>{const w=waitDays(p);return w>=a&&w<=b}).length;
+  charts.w=new Chart(document.getElementById('cWait'),{type:'bar',data:{labels:bk.map(b=>b[2]),datasets:[
+    {label:'ส่องแล้ว (วันส่งต่อ→วันส่อง)',data:bk.map(b=>cnt(done,b)),backgroundColor:css('--c1'),borderRadius:4},
+    {label:'ยังรอ (ถึงวันนี้)',data:bk.map(b=>cnt(pend,b)),backgroundColor:css('--c2'),borderRadius:4}]},options:base});
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(view==='dashboard')rDash()});
+
+function ssjReport(){
+  const all=P(),done=all.filter(p=>p.status==='done');
+  const lines=[`รายงานผลการส่องกล้องคัดกรองมะเร็งลำไส้ใหญ่ รพ.อุตรดิตถ์`,`ข้อมูล ณ ${thLong(TODAY)}`,'',
+    `ผู้ป่วยส่งต่อทั้งหมด ${all.length} ราย ส่องกล้องแล้ว ${done.length} ราย (ร้อยละ ${pct(done.length,all.length)})`,
+    `รอส่องกล้อง ${all.filter(p=>p.status==='waiting'||p.status==='scheduled').length} ราย ไม่มา/ยกเลิก ${all.filter(p=>p.status==='missed').length} ราย`,
+    `พบ adenoma ${done.filter(p=>['adenoma','adenoma3','advanced'].includes(p.findings)).length} ราย สงสัยมะเร็ง ${done.filter(p=>p.findings==='cancer').length} ราย`,
+    `Cecal intubation ${pct(done.filter(p=>p.cecum).length,done.length)}% ADR ${pct(done.filter(p=>NEOPLASIA.includes(p.findings)).length,done.length)}%`,'','รายอำเภอ (ส่งต่อ / ส่องแล้ว / รอ):'];
+  DISTRICTS.forEach(D=>{const r=all.filter(p=>p.district===D.d);lines.push(`- ${D.d}: ${r.length} / ${r.filter(p=>p.status==='done').length} / ${r.filter(p=>p.status==='waiting'||p.status==='scheduled').length}`)});
+  copyModal('สรุปส่ง สสจ.อุตรดิตถ์',lines.join('\n'));
+}
+
+/* ---------- patient lists ---------- */
+function filterBar(opts){
+  return `<div class="tools">
+    <input type="search" placeholder="ค้นหาชื่อ HN หรือหน่วยบริการ" value="${esc(F.q)}" oninput="F.q=this.value;refreshTable()">
+    <select onchange="F.district=this.value;refreshTable()"><option value="">ทุกอำเภอ</option>${DISTRICTS.map(D=>`<option ${F.district===D.d?'selected':''}>${D.d}</option>`).join('')}</select>
+    <select onchange="F.unitType=this.value;refreshTable()"><option value="">รพ.สต. และ รพช.</option><option ${F.unitType==='รพ.สต.'?'selected':''}>รพ.สต.</option><option ${F.unitType==='รพช.'?'selected':''}>รพช.</option></select>
+    ${opts||''}
+    <span class="count" id="count"></span>
+  </div><div class="tbl" id="tbl"></div>`;
+}
+function baseFilter(p){
+  const q=F.q.trim().toLowerCase();
+  if(q&&!(p.name.toLowerCase().includes(q)||p.hn.includes(q)||p.unit.toLowerCase().includes(q)))return false;
+  if(F.district&&p.district!==F.district)return false;
+  if(F.unitType&&p.unitType!==F.unitType)return false;
+  return true;
+}
+let refreshTable=()=>{};
+
+function rPatients(){
+  document.getElementById('view').innerHTML=filterBar(`<select onchange="F.status=this.value;refreshTable()"><option value="">ทุกสถานะ</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${F.status===k?'selected':''}>${v}</option>`).join('')}</select>`);
+  refreshTable=()=>{
+    const rows=P().filter(p=>baseFilter(p)&&(!F.status||p.status===F.status)).sort((a,b)=>b.referDate.localeCompare(a.referDate));
+    document.getElementById('count').textContent=rows.length+' ราย';
+    document.getElementById('tbl').innerHTML=rows.length?`<table><thead><tr><th>HN</th><th>ชื่อ-สกุล</th><th>อายุ/เพศ</th><th>อำเภอ</th><th>หน่วยส่งต่อ</th><th>วันส่งต่อ</th><th>ข้อบ่งชี้</th><th>สถานะ</th><th class="num">รอ (วัน)</th></tr></thead><tbody>
+    ${rows.map(p=>`<tr onclick="openDrawer('${p.id}')"><td>${p.hn}</td><td>${esc(p.name)}</td><td>${p.age} ${p.sex}</td><td>${p.district}</td><td>${esc(p.unit)}</td><td>${thDate(p.referDate)}</td><td>${esc(p.indication)}${p.symptoms?' <span class="badge b-cancer">มีอาการ</span>':''}</td><td>${badge(p.status)}</td><td class="num">${p.status==='missed'?'–':waitDays(p)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">ไม่พบผู้ป่วยตามเงื่อนไขที่เลือก ลองล้างคำค้นหาหรือเปลี่ยนตัวกรอง</div>';
+  };
+  refreshTable();
+}
+
+function rWaiting(){
+  const T=DB.settings.targetDays,MINW=WAITV[view]||0;
+  document.getElementById('view').innerHTML=filterBar(`<select onchange="F.status=this.value;refreshTable()"><option value="">รอนัดและนัดแล้ว</option><option value="waiting" ${F.status==='waiting'?'selected':''}>รอนัด</option><option value="scheduled" ${F.status==='scheduled'?'selected':''}>นัดแล้ว</option></select>`)+
+    `<p class="hint">ความเร่งด่วน = จำนวนวันที่รอ + 30 ถ้ามีอาการเตือน + 5 ถ้าอายุ ≥ 65 ปีหรือมีประวัติครอบครัว · แถวที่มีแถบสีส้มรอเกิน ${T} วัน</p>`;
+  refreshTable=()=>{
+    const rows=P().filter(p=>(p.status==='waiting'||p.status==='scheduled')&&waitDays(p)>MINW&&baseFilter(p)&&(!F.status||F.status==='done'||F.status==='missed'||p.status===F.status)).sort((a,b)=>score(b)-score(a));
+    document.getElementById('count').textContent=rows.length+' ราย';
+    document.getElementById('tbl').innerHTML=rows.length?`<table><thead><tr><th>ความเร่งด่วน</th><th>ชื่อ-สกุล</th><th>อายุ</th><th>หน่วยส่งต่อ</th><th>วันส่งต่อ</th><th class="num">รอ (วัน)</th><th>สถานะ</th><th>วันนัด / คิว</th><th>เตรียมลำไส้</th><th></th></tr></thead><tbody>
+    ${rows.map(p=>`<tr class="${waitDays(p)>T?'late':''}" onclick="openDrawer('${p.id}')"><td><span class="score ${score(p)>=T?'hi':''}">${score(p)}</span></td><td>${esc(p.name)}${antiBadge(p)}<div class="muted" style="font-size:12.5px">HN ${p.hn}${antiMeds(p).length?' · แผนปรับยา: '+(p.medPlan==='confirmed'?'ยืนยันแล้ว':'<span style="color:var(--danger)">รอยืนยัน</span>'):''}</div></td><td>${p.age}</td><td>${esc(p.unit)}<div class="muted" style="font-size:12.5px">${p.district}</div></td><td>${thDate(p.referDate)}</td><td class="num">${waitDays(p)}</td><td>${badge(p.status)}</td><td>${p.status==='scheduled'?`${thDate(p.apptDate)} · คิว ${p.queueNo} (${slotTime(p.queueNo)})`:'–'}</td><td>${p.status==='scheduled'?(p.prep?'แจ้งแล้ว':'<span style="color:var(--warn)">ยังไม่แจ้ง</span>'):'–'}</td>
+    <td class="act-edit" onclick="event.stopPropagation()">${p.status==='waiting'?`<button class="btn sm" onclick="openAppt('${p.id}')">นัดส่องกล้อง</button>`:`<button class="btn sm" onclick="openResult('${p.id}')">บันทึกผล</button>`}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${MINW?'ไม่มีผู้ป่วยที่รอเกิน '+MINW+' วัน':'ไม่มีผู้ป่วยรอส่องกล้อง'}</div>`;
+  };
+  refreshTable();
+}
+
+function rDone(){
+  document.getElementById('view').innerHTML='<div class="wstrip" id="wstrip" role="group" aria-label="ระยะเวลารอจนได้ส่อง"></div>'+filterBar(`<select onchange="F.finding=this.value;refreshTable()"><option value="">ทุกผลการส่อง</option>${Object.entries(FIND).map(([k,v])=>`<option value="${k}" ${F.finding===k?'selected':''}>${v}</option>`).join('')}</select>
+    <select onchange="F.ssj=this.value;refreshTable()"><option value="">รายงาน สสจ. ทั้งหมด</option><option value="no" ${F.ssj==='no'?'selected':''}>ยังไม่รายงาน</option><option value="yes" ${F.ssj==='yes'?'selected':''}>รายงานแล้ว</option></select>
+    <label class="chk"><input type="checkbox" ${F.pathPending?'checked':''} onchange="F.pathPending=this.checked;refreshTable()"> รอผลชิ้นเนื้อ</label>`);
+  refreshTable=()=>{
+    const base=P().filter(p=>p.status==='done'&&baseFilter(p)&&(!F.finding||p.findings===F.finding)&&(!F.pathPending||p.path==='รอผล')&&(!F.ssj||(F.ssj==='yes')===p.ssj));
+    renderWStrip(base);
+    const rows=base.filter(p=>!F.within||waitDays(p)<=F.within).sort((a,b)=>b.procDate.localeCompare(a.procDate));
+    document.getElementById('count').textContent=rows.length+' ราย';
+    document.getElementById('tbl').innerHTML=rows.length?`<table><thead><tr><th>วันที่ส่อง</th><th class="num">รอ (วัน)</th><th>ชื่อ-สกุล</th><th>หน่วยส่งต่อ</th><th>แพทย์ผู้ส่อง</th><th class="num">BBPS</th><th>Cecum</th><th>ผลการส่อง</th><th>ผลชิ้นเนื้อ</th><th>แผนติดตาม</th><th>รายงาน สสจ.</th></tr></thead><tbody>
+    ${rows.map(p=>`<tr onclick="openDrawer('${p.id}')"><td>${thDate(p.procDate)}</td><td class="num">${waitDays(p)}</td><td>${esc(p.name)}<div class="muted" style="font-size:12.5px">HN ${p.hn}</div></td><td>${esc(p.unit)}</td><td>${esc(p.endoscopist)}</td><td class="num" style="${p.bbps<6?'color:var(--danger)':''}">${p.bbps}</td><td>${p.cecum?'ถึง':'<span style="color:var(--danger)">ไม่ถึง</span>'}</td>
+    <td><span class="badge ${p.findings==='cancer'?'b-cancer':NEOPLASIA.includes(p.findings)?'b-waiting':'b-neutral'}">${FIND[p.findings]}</span></td><td>${p.path==='รอผล'?'<span class="badge b-scheduled">รอผล</span>':esc(p.path)}</td><td>${esc(p.plan)}</td>
+    <td onclick="event.stopPropagation()"><label class="chk"><input type="checkbox" ${p.ssj?'checked':''} ${can('edit')?'':'disabled'} onchange="setSsj('${p.id}',this.checked)"> ${p.ssj?'รายงานแล้ว':'ยังไม่รายงาน'}</label></td></tr>`).join('')}</tbody></table>`:'<div class="empty">ไม่พบผลการส่องกล้องตามเงื่อนไขที่เลือก</div>';
+  };
+  refreshTable();
+}
+function renderWStrip(rows){
+  const n=rows.length,avg=n?Math.round(rows.reduce((s,p)=>s+waitDays(p),0)/n*10)/10:0;
+  const sorted=rows.map(waitDays).sort((a,b)=>a-b),med=n?(n%2?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2):0;
+  const card=(k,big,label,sub)=>`<button type="button" class="wcard ${F.within===k?'on':''}" aria-pressed="${F.within===k}" onclick="F.within=${k};refreshTable()"><span class="l">${label}</span><span class="v">${big}</span><span class="s">${sub}</span></button>`;
+  document.getElementById('wstrip').innerHTML=card(0,n?avg+' วัน':'–','ได้ส่องทั้งหมด',`${n} ราย · ค่าเฉลี่ย ${avg} วัน`)+
+    [30,60,90,120].map(d=>{const c=rows.filter(p=>waitDays(p)<=d).length;return card(d,pct(c,n)+'%',`ได้ส่องภายใน ${d} วัน`,`${c} จาก ${n} ราย`)}).join('');
+}
+/* ---------- queue by endoscopist ---------- */
+let dqDate=null;
+const sessionsOn=d=>(DB.settings.docSessions||[]).filter(s=>s.date===d).sort((a,b)=>a.start.localeCompare(b.start)||a.doctor.localeCompare(b.doctor));
+const docPts=(d,doc)=>DB.patients.filter(p=>p.apptDate===d&&p.doctor===doc&&(p.status==='scheduled'||p.status==='done')).sort((a,b)=>(a.docOrder||0)-(b.docOrder||0));
+const docTime=(s,i)=>{const m=Math.max(1,Math.floor((toMin(s.end)-toMin(s.start))/s.cap)),t=toMin(s.start)+(i-1)*m;return pad(Math.floor(t/60))+':'+pad(t%60)};
+function docTimeOf(p){if(!p.doctor||!p.apptDate)return'';const s=sessionsOn(p.apptDate).find(x=>x.doctor===p.doctor);if(!s)return'';const i=docPts(p.apptDate,p.doctor).indexOf(p)+1;return i?docTime(s,i):''}
+function rDocQ(){
+  const all=DB.settings.docSessions||[],admin=can('settings');
+  const dates=[...new Set(all.map(s=>s.date))].sort();
+  if(!dqDate)dqDate=dates.find(d=>d>=TODAY)||weekday(TODAY);
+  const sess=sessionsOn(dqDate),docs=sess.map(s=>s.doctor);
+  const day=DB.patients.filter(p=>p.apptDate===dqDate&&p.status==='scheduled');
+  const unassigned=day.filter(p=>!docs.includes(p.doctor)).sort((a,b)=>a.queueNo-b.queueNo);
+  const left=s=>s.cap-docPts(dqDate,s.doctor).length;
+  const pickBtns=p=>sess.map(s=>`<button class="btn sm" ${left(s)>0?'':'disabled'} onclick="assignDoc('${p.id}','${esc(s.doctor).replace(/'/g,'&#39;')}')">${esc(s.doctor.replace(/\s*\(.*\)$/,''))}</button>`).join('');
+  const cols=sess.map(s=>{
+    const pts=docPts(dqDate,s.doctor),n=Math.max(s.cap,pts.length);
+    const rows=Array.from({length:n},(_,k)=>{const p=pts[k],i=k+1;
+      if(!p)return`<div class="slot emptyslot"><div class="no" style="color:var(--line)">${i}</div><div class="tm">${docTime(s,i)} น.</div><div>ว่าง</div><div></div></div>`;
+      const dn=p.status==='done';
+      return`<div class="slot"><div class="no">${i}</div><div class="tm">${docTime(s,i)} น.</div>
+        <div><div class="nm"><a href="javascript:void 0" style="color:inherit" onclick="openDrawer('${p.id}')">${esc(p.name)}</a> ${dn?'<span class="badge b-done">ส่องแล้ว</span>':''}${antiBadge(p)}</div>
+        <div class="meta">HN ${p.hn} · อายุ ${p.age} · คิวหลัก ${p.queueNo||'–'}${i>s.cap?' · <span style="color:var(--danger)">เกินจำนวนเคส</span>':''}</div></div>
+        <div class="acts act-edit">${dn?'':`<button class="btn sm ghost" aria-label="เลื่อนขึ้น" ${k===0?'disabled':''} onclick="moveDoc('${p.id}',-1)">↑</button><button class="btn sm ghost" aria-label="เลื่อนลง" ${k===pts.length-1?'disabled':''} onclick="moveDoc('${p.id}',1)">↓</button><button class="btn sm ghost danger" onclick="unassignDoc('${p.id}')">ถอนออก</button>`}</div></div>`}).join('');
+    return`<div class="panel"><div class="dochead"><h3>${esc(s.doctor)}</h3><div class="ph" style="margin:2px 0 6px">${s.start}–${s.end} น. · ${pts.length} จาก ${s.cap} เคส</div>
+      <span class="capbar" style="display:block;max-width:none"><i style="width:${Math.min(100,pts.length/s.cap*100)}%"></i></span></div>${rows}</div>`}).join('');
+  const pool=DB.patients.filter(p=>p.status==='waiting').sort((a,b)=>score(b)-score(a)).slice(0,12);
+  const upcoming=all.filter(s=>s.date>=TODAY).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
+  document.getElementById('view').innerHTML=`
+  <div class="qhead">
+    <button class="btn" onclick="dqNav(-1)" aria-label="รอบแพทย์ก่อนหน้า">‹</button>
+    <input type="date" value="${dqDate}" onchange="dqDate=this.value||TODAY;rDocQ()" aria-label="เลือกวัน">
+    <button class="btn" onclick="dqNav(1)" aria-label="รอบแพทย์ถัดไป">›</button>
+    <span class="qdate">${thLong(dqDate)}</span><span class="muted">แพทย์ ${sess.length} ท่าน · รับได้ ${sess.reduce((t,s)=>t+s.cap,0)} เคส · นัดไว้ ${day.length} ราย</span>
+    <span style="flex:1"></span>
+    <button class="btn pri act-edit" ${unassigned.length&&sess.some(s=>left(s)>0)?'':'disabled'} onclick="autoAssign()">แบ่งผู้ป่วยให้แพทย์อัตโนมัติ</button>
+  </div>
+  ${sess.length?`<div class="docgrid">${cols}</div>`:`<div class="panel empty" style="margin-bottom:16px">วันนี้ยังไม่มีรอบของแพทย์${admin?' เพิ่มรอบได้ที่ส่วนกำหนดรอบแพทย์ด้านล่าง':' ผู้ดูแลระบบเป็นผู้กำหนดรอบแพทย์'}</div>`}
+  <div class="qgrid">
+    <div class="panel" style="padding:0"><div style="padding:14px 16px 8px"><h3>ยังไม่ได้แบ่งให้แพทย์</h3><div class="ph" style="margin:0">ผู้ป่วยที่นัดไว้วันนี้ ${unassigned.length} ราย</div></div>
+      ${unassigned.length?unassigned.map(p=>`<div class="pool"><div><div class="nm">${esc(p.name)}${antiBadge(p)}</div><div class="muted" style="font-size:12.5px">คิวหลัก ${p.queueNo} · ${slotTime(p.queueNo)} น. · ${esc(p.unit)}</div></div><div class="docpick act-edit">${pickBtns(p)}</div></div>`).join(''):'<div class="empty">แบ่งครบแล้ว</div>'}
+    </div>
+    <div class="panel act-edit" style="padding:0"><div style="padding:14px 16px 8px"><h3>เพิ่มจากผู้ป่วยรอนัด</h3><div class="ph" style="margin:0">นัดเข้าวันนี้และมอบให้แพทย์ในครั้งเดียว เรียงจากเร่งด่วนมากไปน้อย</div></div>
+      ${pool.length?pool.map(p=>`<div class="pool"><div><div class="nm">${esc(p.name)} <span class="score">${score(p)}</span>${antiBadge(p)}</div><div class="muted" style="font-size:12.5px">${esc(p.unit)} · รอ ${waitDays(p)} วัน</div></div><div class="docpick">${pickBtns(p)}</div></div>`).join(''):'<div class="empty">ไม่มีผู้ป่วยรอนัด</div>'}
+    </div>
+  </div>
+  ${admin?`<section class="panel fs" style="margin-top:16px"><h3>กำหนดรอบแพทย์</h3><div class="ph">ผู้ดูแลระบบ (แพทย์หรือพยาบาล) กำหนดวัน เวลา และจำนวนเคสของแพทย์แต่ละท่าน</div>
+    <div class="setgrid" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+      <label style="grid-column:span 2">แพทย์ผู้ส่องกล้อง<select id="dq-doc">${ENDO.map(e=>`<option>${esc(e)}</option>`).join('')}</select></label>
+      <label>วันที่<input type="date" id="dq-date" value="${dqDate}"></label>
+      <label>เวลาเริ่ม<input type="time" id="dq-start" value="${DB.settings.start}" step="300"></label>
+      <label>เวลาสิ้นสุด<input type="time" id="dq-end" value="${DB.settings.end}" step="300"></label>
+      <label>จำนวนเคส<input type="number" id="dq-cap" min="1" max="40" value="${Math.ceil(CAP/2)}"></label>
+      <label style="grid-column:span 2">ทำซ้ำทุกสัปดาห์<select id="dq-rep">${[1,2,4,8,12].map(n=>`<option value="${n}">${n===1?'ครั้งเดียว':n+' สัปดาห์'}</option>`).join('')}</select></label>
+    </div>
+    <div class="inrow"><button class="btn pri" onclick="addSession()">เพิ่มรอบแพทย์</button>${ENDO.length?'':'<span class="muted">เพิ่มรายชื่อแพทย์ที่หน้าตั้งค่าระบบก่อน</span>'}</div>
+    <div class="tbl" style="border:0;margin-top:14px"><table class="sesstbl"><thead><tr><th>วันที่</th><th>แพทย์</th><th>เวลา</th><th>จำนวนเคส</th><th>นัดแล้ว</th><th></th></tr></thead><tbody>
+    ${upcoming.length?upcoming.map(s=>`<tr><td><a href="javascript:void 0" onclick="dqDate='${s.date}';rDocQ()">${thDate(s.date)}</a></td><td>${esc(s.doctor)}</td><td>${s.start}–${s.end}</td>
+      <td><input type="number" min="1" max="40" value="${s.cap}" aria-label="จำนวนเคส" onchange="setSessCap('${s.id}',this.value)"></td><td>${docPts(s.date,s.doctor).length}</td>
+      <td style="text-align:right"><button class="btn sm danger" onclick="delSession('${s.id}')">ลบ</button></td></tr>`).join(''):'<tr><td colspan="6" class="muted">ยังไม่มีรอบแพทย์ที่จะถึง</td></tr>'}</tbody></table></div></section>`:''}`;
+}
+function dqNav(n){
+  const dates=[...new Set((DB.settings.docSessions||[]).map(s=>s.date))].sort();
+  const t=n>0?dates.find(d=>d>dqDate):dates.filter(d=>d<dqDate).pop();
+  if(!t){toast(n>0?'ไม่มีรอบแพทย์ถัดไป':'ไม่มีรอบแพทย์ก่อนหน้า');return}dqDate=t;rDocQ();
+}
+function assignDoc(id,doc){
+  if(!can('edit'))return;
+  const p=byId(id),s=sessionsOn(dqDate).find(x=>x.doctor===doc);if(!s)return;
+  const pts=docPts(dqDate,doc);if(pts.length>=s.cap){toast('รอบของแพทย์ท่านนี้เต็มแล้ว');return}
+  let msg='';
+  if(p.status==='waiting'){
+    const f=freeSlots(dqDate),q=f[0]||Math.max(0,...DB.patients.filter(x=>x.apptDate===dqDate&&x.queueNo).map(x=>x.queueNo))+1;
+    if(!f.length)msg=' (เกินจำนวนคิวรอบปกติของวันนี้)';
+    Object.assign(p,{status:'scheduled',apptDate:dqDate,queueNo:q,prep:false,note:''});
+  }
+  p.doctor=doc;p.docOrder=Math.max(0,...pts.map(x=>x.docOrder||0))+1;
+  save();render();toast(`มอบให้ ${doc} เวลา ${docTimeOf(p)} น.${msg}`);
+}
+function unassignDoc(id){const p=byId(id);p.doctor=null;p.docOrder=null;save();rDocQ();toast('ถอนออกจากรอบแพทย์แล้ว ยังอยู่ในคิวหลักของวันนี้')}
+function moveDoc(id,dir){
+  const p=byId(id),pts=docPts(p.apptDate,p.doctor);pts.forEach((x,i)=>x.docOrder=i+1);
+  const i=pts.indexOf(p),o=pts[i+dir];if(!o||o.status==='done')return;[p.docOrder,o.docOrder]=[o.docOrder,p.docOrder];save();rDocQ();
+}
+function autoAssign(){
+  const sess=sessionsOn(dqDate),docs=sess.map(s=>s.doctor);let n=0;
+  DB.patients.filter(p=>p.apptDate===dqDate&&p.status==='scheduled'&&!docs.includes(p.doctor)).sort((a,b)=>a.queueNo-b.queueNo).forEach(p=>{
+    const s=sess.map(s=>({s,left:s.cap-docPts(dqDate,s.doctor).length})).filter(x=>x.left>0).sort((a,b)=>b.left-a.left)[0];
+    if(!s)return;p.doctor=s.s.doctor;p.docOrder=Math.max(0,...docPts(dqDate,s.s.doctor).map(x=>x.docOrder||0))+1;n++;
+  });
+  save();render();toast(`แบ่งผู้ป่วยให้แพทย์ ${n} ราย`);
+}
+function addSession(){
+  if(!can('settings'))return;
+  const doctor=val('dq-doc'),date=val('dq-date'),start=val('dq-start'),end=val('dq-end'),cap=+val('dq-cap'),rep=+val('dq-rep')||1;
+  if(!doctor){toast('เพิ่มรายชื่อแพทย์ที่หน้าตั้งค่าระบบก่อน');return}
+  if(!date){toast('เลือกวันที่');return}
+  if(!start||!end||toMin(end)<=toMin(start)){toast('เวลาสิ้นสุดต้องหลังเวลาเริ่ม');return}
+  if(!(cap>=1&&cap<=40)){toast('จำนวนเคสต้องอยู่ระหว่าง 1–40');return}
+  let added=0,skip=0;
+  for(let k=0;k<rep;k++){const d=addDays(date,7*k);
+    if(DB.settings.docSessions.some(s=>s.date===d&&s.doctor===doctor)){skip++;continue}
+    DB.settings.docSessions.push({id:rid(),date:d,doctor,start,end,cap});added++}
+  dqDate=date;save();rDocQ();toast(`เพิ่มรอบแพทย์ ${added} รอบ${skip?' (ข้าม '+skip+' รอบที่มีอยู่แล้ว)':''}`);
+}
+function setSessCap(id,v){const s=DB.settings.docSessions.find(x=>x.id===id),n=+v;if(!(n>=1&&n<=40)){toast('จำนวนเคสต้องอยู่ระหว่าง 1–40');rDocQ();return}s.cap=n;save();rDocQ();toast('ปรับจำนวนเคสแล้ว')}
+function delSession(id){
+  const s=DB.settings.docSessions.find(x=>x.id===id),pts=docPts(s.date,s.doctor).filter(p=>p.status==='scheduled');
+  if(!confirm(`ลบรอบของ ${s.doctor} วันที่ ${thDate(s.date)}?${pts.length?'\nผู้ป่วย '+pts.length+' รายจะกลับไปอยู่ในรายการยังไม่ได้แบ่งให้แพทย์':''}`))return;
+  pts.forEach(p=>{p.doctor=null;p.docOrder=null});DB.settings.docSessions=DB.settings.docSessions.filter(x=>x.id!==id);save();rDocQ();toast('ลบรอบแพทย์แล้ว');
+}
+
+function setSsj(id,v){byId(id).ssj=v;save();refreshTable();toast(v?'บันทึกว่ารายงาน สสจ. แล้ว':'ยกเลิกสถานะรายงาน สสจ.')}
+
+/* ---------- queue ---------- */
+function rQueue(){
+  qDate=weekday(qDate);
+  const used=CAP-freeSlots(qDate).length,free=CAP-used;
+  const pool=P().filter(p=>p.status==='waiting').sort((a,b)=>score(b)-score(a));
+  const slots=[];
+  const maxN=Math.max(CAP,...DB.patients.filter(p=>p.apptDate===qDate&&p.queueNo).map(p=>p.queueNo));
+  for(let i=1;i<=maxN;i++){
+    const p=inSlot(qDate,i);
+    if(!p){slots.push(`<div class="slot emptyslot"><div class="no" style="color:var(--line)">${i}</div><div class="tm">${slotTime(i)} น.</div><div>ว่าง</div><div></div></div>`);continue}
+    const dn=p.status==='done',anti=antiMeds(p).length;
+    slots.push(`<div class="slot"><div class="no">${i}</div><div class="tm">${slotTime(i)} น.</div>
+      <div><div class="nm"><a href="javascript:void 0" style="color:inherit" onclick="openDrawer('${p.id}')">${esc(p.name)}</a> ${dn?'<span class="badge b-done">ส่องแล้ว</span>':''}${p.symptoms?' <span class="badge b-cancer">มีอาการ</span>':''}${antiBadge(p)}</div>
+      <div class="meta">${p.doctor?'<b>'+esc(p.doctor)+'</b> · ':''}HN ${p.hn} · อายุ ${p.age} · ${esc(p.phone)} · ${esc(p.unit)}${(p.comorbid||[]).length?' · '+p.comorbid.map(k=>(COMORBID.find(c=>c[0]===k)||[,k])[1]).join(', '):''}</div>
+      ${dn?'':`<label class="chk"><input type="checkbox" ${p.prep?'checked':''} onchange="setPrep('${p.id}',this.checked)"> แจ้งวิธีเตรียมลำไส้แล้ว</label>
+      ${anti?`<label class="chk" style="margin-left:10px"><input type="checkbox" ${p.medPlan==='confirmed'?'checked':''} onchange="setMedPlan('${p.id}',this.checked)"> แพทย์ยืนยันแผนปรับยาแล้ว</label>`:''}`}</div>
+      <div class="acts">${dn?`<button class="btn sm" onclick="openDrawer('${p.id}')">ดูผล</button>`:`<button class="btn sm ghost" aria-label="เลื่อนขึ้น" ${i===1?'disabled':''} onclick="moveQ('${p.id}',-1)">↑</button><button class="btn sm ghost" aria-label="เลื่อนลง" ${i===CAP?'disabled':''} onclick="moveQ('${p.id}',1)">↓</button>
+      <button class="btn sm" onclick="openResult('${p.id}')">บันทึกผล</button><button class="btn sm ghost danger" onclick="removeQ('${p.id}')">นำออก</button>`}</div></div>`);
+  }
+  document.getElementById('view').innerHTML=`
+  <div class="qhead">
+    <button class="btn" onclick="shiftDate(-1)" aria-label="รอบก่อนหน้า">‹</button>
+    <input type="date" value="${qDate}" onchange="qDate=weekday(this.value||TODAY);rQueue()" aria-label="เลือกวัน">
+    <button class="btn" onclick="shiftDate(1)" aria-label="รอบถัดไป">›</button>
+    <span class="qdate">${thLong(qDate)}</span>
+    ${qDate===TODAY?'<span class="badge b-done">รอบวันนี้</span>':''}
+  </div>
+  <div class="qhead">
+    <span class="muted">ใช้ไป ${used} จาก ${CAP} คิว</span><span class="capbar"><i style="width:${used/CAP*100}%"></i></span>
+    <span style="flex:1"></span>
+    <button class="btn" ${!queueFor(qDate).length?'disabled':''} onclick="sortQ()">เรียงตามความเร่งด่วน</button>
+    <button class="btn pri" ${free<=0||!pool.length?'disabled':''} onclick="autoFill()">เติมคิวว่างอัตโนมัติ</button>
+    <button class="btn" ${!queueFor(qDate).length?'disabled':''} onclick="queueText()">คัดลอกรายชื่อแจ้งหน่วยส่งต่อ</button>
+  </div>
+  <div class="qgrid">
+    <div class="panel" style="padding:0"><div style="padding:14px 16px 8px"><h3>ลำดับการตรวจ</h3><div class="ph" style="margin:0">${timeText()} ประมาณ ${SLOT_MIN} นาทีต่อราย</div></div>${slots.join('')}</div>
+    <div class="panel" style="padding:0"><div style="padding:14px 16px 8px"><h3>ผู้ป่วยรอนัด</h3><div class="ph" style="margin:0">${pool.length} ราย เรียงจากเร่งด่วนมากไปน้อย</div></div>
+      ${pool.length?pool.map(p=>`<div class="pool"><div><div class="nm">${esc(p.name)} <span class="score ${score(p)>=DB.settings.targetDays?'hi':''}">${score(p)}</span>${antiBadge(p)}</div><div class="muted" style="font-size:12.5px">${esc(p.unit)} · รอ ${waitDays(p)} วัน${p.symptoms?' · มีอาการเตือน':''}</div></div>
+      <button class="btn sm" ${free<=0?'disabled':''} onclick="addQ('${p.id}',qDate)">เพิ่มเข้าคิว</button></div>`).join(''):'<div class="empty">ไม่มีผู้ป่วยรอนัด</div>'}
+    </div>
+  </div>`;
+}
+function shiftDate(n){let d=parse(qDate);do{d.setDate(d.getDate()+n)}while(!SESSION_DAYS.includes(d.getDay()));qDate=iso(d);rQueue()}
+function addQ(id,d){
+  const f=freeSlots(d);if(!f.length){toast('รอบนี้คิวเต็มแล้ว เลือกวันอื่น');return false}
+  Object.assign(byId(id),{status:'scheduled',apptDate:d,queueNo:f[0],prep:false});save();render();toast(`เพิ่มเข้าคิว ${f[0]} เวลา ${slotTime(f[0])} น. แล้ว`);return true;
+}
+function removeQ(id){Object.assign(byId(id),{status:'waiting',apptDate:null,queueNo:null,doctor:null});save();render();toast('นำออกจากคิวแล้ว กลับไปอยู่ในรายการรอนัด')}
+function moveQ(id,dir){
+  const p=byId(id),n=p.queueNo+dir;if(n<1||n>CAP)return;
+  const o=inSlot(p.apptDate,n);if(o&&o.status==='done'){toast('ช่องนี้ส่องเสร็จแล้ว ย้ายไม่ได้');return}
+  if(o)o.queueNo=p.queueNo;p.queueNo=n;save();rQueue();
+}
+function sortQ(){
+  const q=queueFor(qDate),nums=q.map(p=>p.queueNo).sort((a,b)=>a-b);
+  q.sort((a,b)=>score(b)-score(a)).forEach((p,i)=>p.queueNo=nums[i]);save();rQueue();toast('เรียงคิวตามความเร่งด่วนแล้ว');
+}
+function autoFill(){
+  const f=freeSlots(qDate);
+  const pool=P().filter(p=>p.status==='waiting').sort((a,b)=>score(b)-score(a)).slice(0,f.length);
+  pool.forEach((p,i)=>Object.assign(p,{status:'scheduled',apptDate:qDate,queueNo:f[i],prep:false}));
+  save();render();toast(`เพิ่มเข้าคิว ${pool.length} ราย`);
+}
+function setMedPlan(id,v){byId(id).medPlan=v?'confirmed':'pending';save();toast(v?'บันทึกว่าแพทย์ยืนยันแผนปรับยาแล้ว':'เปลี่ยนเป็นรอยืนยันแผนปรับยา')}
+function setPrep(id,v){byId(id).prep=v;save();toast(v?'บันทึกว่าแจ้งการเตรียมลำไส้แล้ว':'ยกเลิกการแจ้งเตรียมลำไส้')}
+function queueText(){
+  const q=queueFor(qDate),groups={};
+  q.forEach(p=>(groups[p.unit]=groups[p.unit]||[]).push(p));
+  const lines=[`นัดส่องกล้องลำไส้ใหญ่ รพ.อุตรดิตถ์`,thLong(qDate)+' เวลา '+timeText(),'กรุณาแจ้งผู้ป่วยมาตามเวลานัด พร้อมเตรียมลำไส้ตามเอกสารที่ได้รับ',''];
+  Object.entries(groups).forEach(([u,ps])=>{lines.push(u);ps.forEach(p=>{lines.push(`  คิว ${p.queueNo} เวลา ${slotTime(p.queueNo)} น. ${p.name} (HN ${p.hn}) โทร ${p.phone}`);
+    antiMeds(p).forEach(k=>{const m=MED[k];lines.push(`    ยา ${m.n}: ${m.adv}${m.last!=null?' (มื้อสุดท้าย '+thDate(addDays(qDate,-m.last))+')':''}`)})});lines.push('')});
+  copyModal('รายชื่อแจ้งหน่วยส่งต่อ',lines.join('\n'));
+}
+
+/* ---------- queue overview (by period) ---------- */
+let qoRange='today';
+function qoBounds(r){
+  if(r==='today')return[TODAY,TODAY];
+  if(r==='week'){const d=parse(TODAY),dow=(d.getDay()+6)%7;const mon=addDays(TODAY,-dow);return[mon,addDays(mon,6)]}
+  const d=parse(TODAY),first=`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`,last=new Date(d.getFullYear(),d.getMonth()+1,0);
+  return[first,iso(last)];
+}
+function qoSet(r){qoRange=r;rQOverview()}
+function rQOverview(){
+  const[start,end]=qoBounds(qoRange);
+  const rows=P().filter(p=>p.apptDate&&p.apptDate>=start&&p.apptDate<=end&&(p.status==='scheduled'||p.status==='done'))
+    .sort((a,b)=>a.apptDate.localeCompare(b.apptDate)||a.queueNo-b.queueNo);
+  const byDate={};rows.forEach(p=>(byDate[p.apptDate]=byDate[p.apptDate]||[]).push(p));
+  const dates=Object.keys(byDate).sort();
+  const labels={today:'ตรวจวันนี้',week:'สัปดาห์นี้',month:'เดือนนี้'};
+  const rangeN=r=>{const[s,e]=qoBounds(r);return P().filter(p=>p.apptDate&&p.apptDate>=s&&p.apptDate<=e&&(p.status==='scheduled'||p.status==='done')).length};
+  const card=r=>`<button type="button" class="wcard ${qoRange===r?'on':''}" aria-pressed="${qoRange===r}" onclick="qoSet('${r}')"><span class="l">${labels[r]}</span><span class="v">${rangeN(r)}</span><span class="s">ราย</span></button>`;
+  document.getElementById('view').innerHTML=`
+  <div class="wstrip" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['today','week','month'].map(card).join('')}</div>
+  <div class="qgrid">
+    <div class="panel" style="padding:0"><div style="padding:14px 16px 8px;display:flex;align-items:center;gap:10px"><h3 style="margin:0">ลำดับคิวการตรวจ</h3><span class="ph" style="margin:0">${thLong(start)}${start!==end?' – '+thLong(end):''}</span><span style="flex:1"></span>${rows.length?`<button class="btn sm" onclick="qoCopy()">คัดลอกรายชื่อ</button>`:''}</div>
+    ${dates.length?dates.map(d=>`<div class="qo-day"><div class="qo-dhead">${thLong(d)}${d===TODAY?' <span class="badge b-done">วันนี้</span>':''}</div>
+      ${byDate[d].map(p=>`<div class="slot" style="cursor:pointer" onclick="openDrawer('${p.id}')"><div class="no">${p.queueNo||'–'}</div><div class="tm">${p.queueNo?slotTime(p.queueNo)+' น.':''}</div>
+        <div><div class="nm">${esc(p.name)} ${p.status==='done'?'<span class="badge b-done">ส่องแล้ว</span>':''}${antiBadge(p)}</div>
+        <div class="meta">${p.doctor?'<b>'+esc(p.doctor)+'</b> · ':''}HN ${p.hn} · ${esc(p.unit)}</div></div><div></div></div>`).join('')}
+      </div>`).join(''):'<div class="empty">ไม่มีคิวตรวจในช่วงที่เลือก</div>'}
+    </div>
+    <div class="panel" style="padding:0"><div style="padding:14px 16px 8px"><h3>รายชื่อคนไข้ที่รอตรวจ</h3><div class="ph" style="margin:0">${rows.length} ราย ในช่วง${labels[qoRange]}</div></div>
+      ${rows.length?rows.map(p=>`<div class="pool" style="cursor:pointer" onclick="openDrawer('${p.id}')"><div><div class="nm">${esc(p.name)}</div><div class="muted" style="font-size:12.5px">${thDate(p.apptDate)}${p.queueNo?' · '+slotTime(p.queueNo)+' น.':''} · ${esc(p.phone)}</div></div>
+      <span class="badge ${p.status==='done'?'b-done':'b-scheduled'}">${p.status==='done'?'ส่องแล้ว':'รอตรวจ'}</span></div>`).join(''):'<div class="empty">ไม่มีผู้ป่วย</div>'}
+    </div>
+  </div>`;
+}
+function qoCopy(){
+  const[start,end]=qoBounds(qoRange),rows=P().filter(p=>p.apptDate&&p.apptDate>=start&&p.apptDate<=end&&(p.status==='scheduled'||p.status==='done')).sort((a,b)=>a.apptDate.localeCompare(b.apptDate)||a.queueNo-b.queueNo);
+  const lines=[`ลำดับคิวการตรวจ (${({today:'วันนี้',week:'สัปดาห์นี้',month:'เดือนนี้'})[qoRange]})`,''];
+  let last='';rows.forEach(p=>{if(p.apptDate!==last){lines.push(thLong(p.apptDate));last=p.apptDate}lines.push(`  คิว ${p.queueNo||'–'} ${p.queueNo?slotTime(p.queueNo)+' น.':''} ${p.name} (HN ${p.hn}) โทร ${p.phone}`)});
+  copyModal('รายชื่อคิวการตรวจ',lines.join('\n'));
+}
+
+/* ---------- drawer ---------- */
+function openDrawer(id){
+  const p=byId(id);if(!p)return;
+  const steps=[
+    {ok:true,t:`ตรวจ FIT ผลบวก`,d:thDate(p.fitDate)},
+    {ok:true,t:`ส่งต่อจาก ${p.unit}`,d:thDate(p.referDate)},
+    {ok:!!p.apptDate,t:p.status==='missed'?`นัดแล้วแต่${p.note||'ไม่มา'}`:p.apptDate?`นัดส่องกล้อง${p.queueNo?' คิว '+p.queueNo+' เวลา '+slotTime(p.queueNo)+' น.':''}`:'ยังไม่ได้นัด',d:p.apptDate?thDate(p.apptDate):''},
+    {ok:p.status==='done',t:p.status==='done'?`ส่องกล้องโดย ${p.endoscopist}`:'ส่องกล้อง',d:p.status==='done'?thDate(p.procDate):''},
+    {ok:p.status==='done'&&p.path!=='รอผล',t:p.status!=='done'?'ผลชิ้นเนื้อ':p.path==='–'?'ไม่ได้ตัดชิ้นเนื้อ':p.path==='รอผล'?'รอผลชิ้นเนื้อ':'ผลชิ้นเนื้อ: '+p.path,d:''},
+    {ok:p.ssj,t:p.ssj?'รายงาน สสจ.อุตรดิตถ์แล้ว':'ยังไม่รายงาน สสจ.',d:''}];
+  document.getElementById('drawer').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${esc(p.name)}</h2><div class="muted">HN ${p.hn} · ${badge(p.status)}</div></div><button class="x" aria-label="ปิด" onclick="closeAll()">×</button></div>
+    <dl class="kv"><dt>อายุ / เพศ</dt><dd>${p.age} ปี / ${p.sex}</dd><dt>โทรศัพท์</dt><dd>${esc(p.phone)}</dd><dt>ที่อยู่</dt><dd>${esc(p.address||p.district)}</dd>
+    <dt>โรคประจำตัว</dt><dd>${esc([...(p.comorbid||[]).map(k=>(COMORBID.find(c=>c[0]===k)||[,k])[1]),p.comorbidOther].filter(Boolean).join(', ')||'ไม่มี')}</dd>
+    <dt>ยาที่ทานประจำ</dt><dd>${esc([...(p.meds||[]).map(k=>MED[k]?MED[k].n:k),p.medsOther].filter(Boolean).join(', ')||'ไม่มี')}</dd>
+    ${antiMeds(p).length?`<dt>แผนปรับยา</dt><dd>${p.medPlan==='confirmed'?'แพทย์ยืนยันแล้ว':'<span style="color:var(--danger)">รอแพทย์ยืนยัน</span>'}</dd>`:''}
+    ${p.doctor&&p.status==='scheduled'?`<dt>แพทย์ผู้ส่อง</dt><dd>${esc(p.doctor)}${docTimeOf(p)?' เวลา '+docTimeOf(p)+' น.':''}</dd>`:''}
+    <dt>หน่วยส่งต่อ</dt><dd>${esc(p.unit)} (${p.unitType})</dd><dt>ข้อบ่งชี้</dt><dd>${esc(p.indication)}${p.symptoms?' · มีอาการเตือน':''}</dd>
+    <dt>ระยะรอ</dt><dd>${p.status==='missed'?'–':waitDays(p)+' วัน'} · คะแนนเร่งด่วน ${score(p)}</dd>
+    ${p.status==='done'?`<dt>BBPS</dt><dd>${p.bbps} ${p.bbps<6?'(เตรียมลำไส้ไม่เพียงพอ)':''}</dd><dt>ถึง Cecum</dt><dd>${p.cecum?'ถึง':'ไม่ถึง'}</dd><dt>Withdrawal time</dt><dd>${p.withdrawal} นาที</dd>
+    <dt>ผลการส่อง</dt><dd>${FIND[p.findings]}${p.polyps?` (${p.polyps} ก้อน)`:''}</dd><dt>แผนติดตาม</dt><dd>${esc(p.plan)}</dd>`:''}
+    ${p.note?`<dt>หมายเหตุ</dt><dd>${esc(p.note)}</dd>`:''}</dl>
+    ${p.status==='scheduled'?medPlanHTML(p.meds||[],p.apptDate,p.comorbid||[]):''}
+    <h3 style="font-size:15px;margin:14px 0 0">เส้นทางการดูแล</h3>
+    <ol class="tl">${steps.map(s=>`<li class="${s.ok?'ok':''}">${esc(s.t)}${s.d?`<div class="d">${s.d}</div>`:''}</li>`).join('')}</ol>
+    <div class="act-edit" style="display:flex;flex-wrap:wrap;gap:8px">
+      ${p.status==='waiting'||p.status==='missed'?`<button class="btn pri" onclick="openAppt('${p.id}')">นัดส่องกล้อง</button>`:''}
+      ${p.status==='scheduled'?`<button class="btn pri" onclick="openResult('${p.id}')">บันทึกผลการส่อง</button><button class="btn" onclick="openAppt('${p.id}')">เลื่อนนัด</button><button class="btn danger" onclick="markMissed('${p.id}')">ไม่มาตามนัด</button>`:''}
+      ${p.status==='done'?`<button class="btn" onclick="openResult('${p.id}')">แก้ไขผลการส่อง</button>`:''}
+    </div>`;
+  document.getElementById('drawer').classList.add('on');document.getElementById('scrim').classList.add('on');
+}
+function markMissed(id){const p=byId(id);Object.assign(p,{status:'missed',queueNo:null,doctor:null,note:'ไม่มาตามนัด'});save();closeAll();render();toast('บันทึกว่าไม่มาตามนัดแล้ว')}
+
+/* ---------- modals ---------- */
+function modal(title,body,foot){
+  const m=document.getElementById('modal');
+  m.innerHTML=`<header>${title}<button class="x" aria-label="ปิด" onclick="closeAll()">×</button></header><div class="mb">${body}</div><footer>${foot}</footer>`;
+  document.getElementById('drawer').classList.remove('on');
+  m.classList.add('on');document.getElementById('scrim').classList.add('on');
+  const f=m.querySelector('input,select,textarea');if(f)f.focus();
+}
+function closeAll(){['modal','drawer','scrim'].forEach(i=>document.getElementById(i).classList.remove('on'));document.getElementById('side').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+const val=id=>document.getElementById(id).value;
+
+/* ---------- medicine plan ---------- */
+function medPlanHTML(keys,date,cm){
+  const sel=MEDS.filter(m=>keys.includes(m.k));
+  if(!sel.length)return'';
+  const anti=sel.some(m=>m.g!=='ot'),hi=anti&&(cm||[]).some(k=>HIGH_THROMBO.includes(k));
+  return `<div class="medplan"><h4>แผนปรับยาก่อนส่องกล้อง${date?' · ส่อง '+thDate(date):''}</h4>
+    ${hi?'<p class="risk">ผู้ป่วยมีความเสี่ยงลิ่มเลือดสูง (stent, ลิ้นหัวใจเทียม, AF หรือ DVT/PE) ห้ามหยุดยาเองก่อนปรึกษาแพทย์ผู้สั่งยา อาจต้องใช้ยาฉีดทดแทนระหว่างหยุดยา</p>':''}
+    <table><thead><tr><th>ยา</th><th>ข้อแนะนำเบื้องต้น</th><th>ทานยามื้อสุดท้าย</th></tr></thead><tbody>
+    ${sel.map(m=>`<tr><td>${m.n}</td><td>${m.adv}</td><td>${m.last==null?'–':date?thDate(addDays(date,-m.last)):'เลือกวันส่องก่อน'}</td></tr>`).join('')}</tbody></table>
+    ${anti?'<p class="hint" style="margin-bottom:0">อ้างอิง BSG/ESGE 2021 สำหรับการส่องกล้องที่อาจตัดติ่งเนื้อในผู้ป่วยความเสี่ยงลิ่มเลือดต่ำ แพทย์ผู้สั่งยาและแพทย์ผู้ส่องกล้องเป็นผู้ยืนยันแผนสุดท้าย</p>':''}</div>`;
+}
+
+/* ---------- booking calendar ---------- */
+const minBook=()=>addDays(TODAY,1);
+const maxMonth=()=>{const d=parse(TODAY);d.setDate(1);d.setMonth(d.getMonth()+BOOK_MONTHS);return iso(d).slice(0,7)};
+const CAL={month:'',date:null,slot:null,pid:null,onChange:null};
+function calInit(pid,onChange){
+  Object.assign(CAL,{pid,onChange,date:null,slot:null});
+  const p=pid&&byId(pid);
+  if(p&&p.status==='scheduled'&&p.apptDate>=minBook()){CAL.date=p.apptDate;CAL.slot=p.queueNo}
+  else{let d=weekday(minBook());for(let i=0;i<300&&!freeSlots(d,pid).length;i++)d=weekday(addDays(d,1));CAL.date=d;CAL.slot=freeSlots(d,pid)[0]||null}
+  CAL.month=CAL.date.slice(0,7);
+}
+function calRender(){
+  const el=document.getElementById('cal');if(!el)return;
+  const [y,m]=CAL.month.split('-').map(Number),lead=(new Date(y,m-1,1).getDay()+6)%7,days=new Date(y,m,0).getDate();
+  const cells=['จ','อ','พ','พฤ','ศ','ส','อา'].map((d,i)=>`<div class="dh ${SESSION_DAYS.includes((i+1)%7)?'s':''}">${d}</div>`);
+  for(let i=0;i<lead;i++)cells.push('<span></span>');
+  for(let day=1;day<=days;day++){
+    const ds=iso(new Date(y,m-1,day));
+    if(!SESSION_DAYS.includes(parse(ds).getDay())){cells.push(`<span class="cd off">${day}</span>`);continue}
+    if(ds<minBook()){cells.push(`<button type="button" class="cd sess past" disabled>${day}<small>ปิดรับ</small></button>`);continue}
+    const n=freeSlots(ds,CAL.pid).length;
+    cells.push(`<button type="button" class="cd sess ${ds===CAL.date?'sel':''} ${n?'':'full'}" ${n?'':'disabled'} aria-label="${thLong(ds)} ว่าง ${n} คิว" onclick="calPick('${ds}')">${day}<small>${n?'ว่าง '+n:'เต็ม'}</small></button>`);
+  }
+  const mName=parse(CAL.month+'-01').toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+  const slots=CAL.date?Array.from({length:CAP},(_,i)=>i+1).map(n=>{
+    const o=inSlot(CAL.date,n),busy=o&&o.id!==CAL.pid;
+    return `<button type="button" class="sl ${CAL.slot===n?'sel':''}" ${busy?'disabled':''} onclick="calSlot(${n})">${slotTime(n)}<small>คิว ${n}${busy?' · จองแล้ว':''}</small></button>`}).join(''):'';
+  el.innerHTML=`<div class="calwrap">
+    <div><div class="calhead"><button type="button" class="btn sm" aria-label="เดือนก่อนหน้า" ${CAL.month<=TODAY.slice(0,7)?'disabled':''} onclick="calNav(-1)">‹</button><b>${mName}</b><button type="button" class="btn sm" aria-label="เดือนถัดไป" ${CAL.month>=maxMonth()?'disabled':''} onclick="calNav(1)">›</button></div>
+      <div class="calgrid">${cells.join('')}</div></div>
+    <div>${CAL.date?`<h3 style="font-size:15px;margin:4px 0 2px">เวลาตรวจ ${thLong(CAL.date)}</h3><div class="ph">${timeText()} ว่าง ${freeSlots(CAL.date,CAL.pid).length} จาก ${CAP} คิว</div><div class="slots">${slots}</div>`:'<div class="empty">เลือกวันจันทร์หรือวันอังคารจากปฏิทิน</div>'}
+      <div class="calsum">${CAL.date&&CAL.slot?`นัด${thLong(CAL.date)} คิวที่ ${CAL.slot} เวลา ${slotTime(CAL.slot)} น.`:'ยังไม่ได้เลือกเวลาตรวจ'}</div></div></div>`;
+  if(CAL.onChange)CAL.onChange();
+}
+function calNav(n){const[y,m]=CAL.month.split('-').map(Number);const k=iso(new Date(y,m-1+n,1)).slice(0,7);if(k<TODAY.slice(0,7)||k>maxMonth())return;CAL.month=k;calRender()}
+function calPick(d){CAL.date=d;const f=freeSlots(d,CAL.pid);if(!f.includes(CAL.slot))CAL.slot=f[0]||null;calRender()}
+function calSlot(n){CAL.slot=n;calRender()}
+
+/* ---------- new patient ---------- */
+const ck=(name,k,label)=>`<label class="ck"><input type="checkbox" name="${name}" value="${k}"> <span>${label}</span></label>`;
+const checked=name=>[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value);
+function newMedSync(){
+  const meds=checked('med'),anti=meds.some(k=>MED[k].g!=='ot');
+  document.getElementById('medplan').innerHTML=medPlanHTML(meds,CAL.date,checked('cm'));
+  document.getElementById('medstat').style.display=anti?'':'none';
+}
+function nfChange(e){
+  const t=e.target;
+  if(t.name==='cm'&&t.checked){const n=document.getElementById('n-cm-none');if(n)n.checked=false}
+  if(t.name==='med'&&t.checked){const n=document.getElementById('n-med-none');if(n)n.checked=false}
+  if(t.name==='med'||t.name==='cm')newMedSync();
+}
+function cmNone(v){if(!v)return;document.querySelectorAll('input[name="cm"]').forEach(c=>c.checked=false);const o=document.getElementById('n-cmo');if(o)o.value='';newMedSync()}
+function medNone(v){if(!v)return;document.querySelectorAll('input[name="med"]').forEach(c=>c.checked=false);const o=document.getElementById('n-medo');if(o)o.value='';newMedSync()}
+function rNew(){
+  const D0=DISTRICTS[0];
+  document.getElementById('view').innerHTML=`<form id="nf" onsubmit="event.preventDefault();saveNew()" onchange="nfChange(event)" novalidate>
+  <section class="panel fs"><h3>ข้อมูลผู้ป่วย</h3>
+    <div class="fg pinfo">
+      <label style="--s:3">คำนำหน้า<select id="n-pre"><option>นาย</option><option>นาง</option><option>นางสาว</option></select></label>
+      <label style="--s:3">ชื่อ<input id="n-first" autocomplete="off"></label>
+      <label style="--s:3">นามสกุล<input id="n-last" autocomplete="off"></label>
+      <label style="--s:2">อายุ (ปี)<input id="n-age" type="number" min="18" max="100" inputmode="numeric"></label>
+      <label style="--s:4">เบอร์โทรศัพท์<input id="n-phone" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx"></label>
+      <label style="grid-column:1/span 3">บ้านเลขที่<input id="n-house"></label>
+      <label style="--s:2">หมู่ที่<input id="n-moo" inputmode="numeric"></label>
+      <label style="--s:6">ตำบล<input id="n-tambon"></label>
+      <label style="--s:6">อำเภอ<select id="n-dist" onchange="fillUnits(this.value)">${DISTRICTS.map(D=>`<option>${D.d}</option>`).join('')}</select></label>
+      <label style="--s:4">จังหวัด<input id="n-prov" value="อุตรดิตถ์"></label>
+      <label style="grid-column:1/span 8">หน่วยบริการที่ส่งต่อ<select id="n-unit">${[D0.h,...D0.s].map(u=>`<option>${u}</option>`).join('')}</select></label>
+      <label style="--s:5">วันที่ตรวจ FIT<input id="n-fit" type="date" value="${addDays(TODAY,-7)}"></label>
+      <label style="--s:5">วันที่ส่งต่อ<input id="n-ref" type="date" value="${TODAY}"></label>
+      <label style="--s:6">ข้อบ่งชี้<select id="n-ind">${INDIC.map(i=>`<option>${i}</option>`).join('')}</select></label>
+      <label class="inline full"><input type="checkbox" id="n-sym"> มีอาการเตือน (ถ่ายเป็นเลือด ถ่ายเป็นมูกเลือด ซีด น้ำหนักลด อุจจาระลำเล็กลง ปวดท้อง)</label>
+    </div></section>
+  <section class="panel fs"><div class="sechead"><h3>โรคประจำตัว</h3><label class="inline chknone"><input type="checkbox" id="n-cm-none" onchange="cmNone(this.checked)"> ไม่มีโรคประจำตัว</label></div>
+    <div class="ph">เลือกได้มากกว่าหนึ่งข้อ</div>
+    <div class="ckgrid">${COMORBID.map(([k,l])=>ck('cm',k,l)).join('')}</div>
+    <div class="fg"><label class="full">โรคอื่นๆ<input id="n-cmo" placeholder="ระบุถ้ามี"></label></div></section>
+  <section class="panel fs"><div class="sechead"><h3>ยาที่ทานประจำ</h3><label class="inline chknone"><input type="checkbox" id="n-med-none" onchange="medNone(this.checked)"> ไม่มี</label></div>
+    <div class="ph">ยาต้านเกล็ดเลือดและยาละลายลิ่มเลือดต้องวางแผนหยุดยาก่อนวันส่องกล้อง</div>
+    <div class="medblock"><h4>ยาต้านเกล็ดเลือด</h4><div class="ckrow">${MEDS.filter(m=>m.g==='ap').map(m=>ck('med',m.k,m.n)).join('')}</div></div>
+    <div class="medblock"><h4>ยาละลายลิ่มเลือด / ยาต้านการแข็งตัวของเลือด</h4><div class="ckrow">${MEDS.filter(m=>m.g==='ac').map(m=>ck('med',m.k,m.n)).join('')}</div></div>
+    <div class="fg"><label class="full">ยาอื่นๆ ที่ทานประจำ<input id="n-medo" placeholder="เช่น Amlodipine 5 mg, Metformin 500 mg"></label>
+      <label class="full" id="medstat" style="display:none">สถานะแผนปรับยา<select id="n-medplan"><option value="pending">รอแพทย์ผู้สั่งยา / แพทย์ผู้ส่องกล้องยืนยัน</option><option value="confirmed">แพทย์ยืนยันแผนปรับยาแล้ว</option></select></label></div>
+    <div id="medplan"></div></section>
+  <section class="panel fs"><h3>เลือกวันและเวลาส่องกล้อง</h3><div class="ph">เปิดรับ${sessText()} จองล่วงหน้าได้ ${BOOK_MONTHS} เดือน</div><div id="cal"></div></section>
+  <div class="formfoot"><span id="n-err" role="alert"></span><button type="button" class="btn" onclick="rNew()">ล้างฟอร์ม</button><button type="submit" class="btn pri">ลงคิวผู้ป่วย</button></div>
+  </form>`;
+  if(USER&&USER.role==='unit'){
+    const D=DISTRICTS.find(x=>x.h===USER.unit||x.s.includes(USER.unit));
+    if(D){const ds=document.getElementById('n-dist');ds.value=D.d;fillUnits(D.d)}
+    const us=document.getElementById('n-unit');if(![...us.options].some(o=>o.value===USER.unit))us.add(new Option(USER.unit));
+    us.value=USER.unit;us.disabled=true;
+  }
+  calInit(null,()=>{if(document.getElementById('medplan'))newMedSync()});
+  calRender();
+}
+function fillUnits(d){if(USER&&USER.role==='unit')return;const D=DISTRICTS.find(x=>x.d===d);document.getElementById('n-unit').innerHTML=[D.h,...D.s].map(u=>'<option>'+u+'</option>').join('')}
+function saveNew(){
+  const first=val('n-first').trim(),last=val('n-last').trim(),age=+val('n-age'),phone=val('n-phone').trim();
+  const miss=[!first&&'ชื่อ',!last&&'นามสกุล',!age&&'อายุ',!phone&&'เบอร์โทรศัพท์',!(CAL.date&&CAL.slot)&&'วันและเวลาส่องกล้อง'].filter(Boolean);
+  if(miss.length){document.getElementById('n-err').textContent='กรอก'+miss.join(' ')+' ก่อนลงคิว';return}
+  if(!freeSlots(CAL.date).includes(CAL.slot)){document.getElementById('n-err').textContent='คิวนี้ถูกจองไปแล้ว เลือกเวลาอื่น';calRender();return}
+  const pre=val('n-pre'),unit=val('n-unit'),dist=val('n-dist'),ind=val('n-ind'),meds=checked('med');
+  const addr=[val('n-house').trim(),val('n-moo').trim()&&'หมู่ '+val('n-moo').trim(),val('n-tambon').trim()&&'ต.'+val('n-tambon').trim(),'อ.'+dist,'จ.'+(val('n-prov').trim()||'อุตรดิตถ์')].filter(Boolean).join(' ');
+  const p={id:'P'+Date.now(),hn:'–',prefix:pre,firstName:first,lastName:last,name:`${pre} ${first} ${last}`,
+    sex:pre==='นาย'?'ชาย':'หญิง',age,phone,address:addr,district:dist,unitType:unit.startsWith('รพ.สต.')?'รพ.สต.':'รพช.',unit,
+    comorbid:checked('cm'),comorbidOther:val('n-cmo').trim(),meds,medsOther:val('n-medo').trim(),
+    medPlan:meds.some(k=>MED[k].g!=='ot')?val('n-medplan'):'',
+    referDate:val('n-ref')||TODAY,fitDate:val('n-fit')||TODAY,indication:ind,symptoms:document.getElementById('n-sym').checked||ind==='มีอาการเตือน',
+    status:'scheduled',apptDate:CAL.date,queueNo:CAL.slot,prep:false,ssj:false,note:''};
+  DB.patients.unshift(p);save();qDate=CAL.date;location.hash='queue';
+  toast(`ลงคิวแล้ว ${thDate(p.apptDate)} คิว ${p.queueNo} เวลา ${slotTime(p.queueNo)} น.`);
+}
+
+/* ---------- appointment ---------- */
+function openAppt(id){
+  const p=byId(id);
+  modal(p.status==='scheduled'?'เลื่อนนัดส่องกล้อง':'นัดส่องกล้อง',`<p style="margin-top:0">${esc(p.name)} · HN ${p.hn}${p.status!=='done'?' · รอ '+waitDays(p)+' วัน':''}${antiBadge(p)}</p><div id="cal"></div><div id="medplan"></div>`,
+    `<button class="btn" onclick="closeAll()">ยกเลิก</button><button class="btn pri" onclick="saveAppt('${id}')">${p.status==='scheduled'?'เลื่อนนัด':'นัดส่องกล้อง'}</button>`);
+  calInit(id,()=>{const m=document.getElementById('medplan');if(m)m.innerHTML=medPlanHTML(p.meds||[],CAL.date,p.comorbid||[])});
+  calRender();
+}
+function saveAppt(id){
+  const p=byId(id);
+  if(!(CAL.date&&CAL.slot)){toast('เลือกวันและเวลาส่องกล้องก่อน');return}
+  if(!freeSlots(CAL.date,id).includes(CAL.slot)){toast('คิวนี้ถูกจองไปแล้ว เลือกเวลาอื่น');calRender();return}
+  const moved=!(p.status==='scheduled'&&p.apptDate===CAL.date);
+  Object.assign(p,{status:'scheduled',apptDate:CAL.date,queueNo:CAL.slot,note:''});if(moved)p.prep=false;
+  save();closeAll();render();toast(`นัดส่องกล้อง ${thDate(p.apptDate)} คิว ${p.queueNo} เวลา ${slotTime(p.queueNo)} น. แล้ว`);
+}
+
+function openResult(id){
+  const p=byId(id),dn=p.status==='done';
+  modal('บันทึกผลการส่องกล้อง',`<p style="margin-top:0">${esc(p.name)} · HN ${p.hn}</p><div class="fg">
+    <label>วันที่ส่อง<input type="date" id="r-date" value="${dn?p.procDate:(p.apptDate&&p.apptDate<=TODAY?p.apptDate:TODAY)}"></label>
+    <label>แพทย์ผู้ส่อง<select id="r-endo">${ENDO.map(e=>`<option ${(dn?p.endoscopist:p.doctor)===e?'selected':''}>${e}</option>`).join('')}</select></label>
+    <label>Boston Bowel Prep Scale (0–9)<input type="number" id="r-bbps" min="0" max="9" value="${dn?p.bbps:7}"></label>
+    <label>Withdrawal time (นาที)<input type="number" id="r-wd" min="0" value="${dn?p.withdrawal:8}"></label>
+    <label class="inline full"><input type="checkbox" id="r-cec" ${!dn||p.cecum?'checked':''}> ส่องถึง Cecum</label>
+    <label>ผลการส่อง<select id="r-find" onchange="document.getElementById('r-plan').value=PLAN[this.value]">${Object.entries(FIND).map(([k,v])=>`<option value="${k}" ${dn&&p.findings===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label>จำนวนติ่งเนื้อ<input type="number" id="r-pol" min="0" value="${dn?p.polyps:0}"></label>
+    <label class="full">ผลชิ้นเนื้อ<input id="r-path" value="${dn?esc(p.path):'–'}" placeholder="รอผล / ผลพยาธิวิทยา / – ถ้าไม่ได้ตัด"></label>
+    <label class="full">แผนติดตาม<input id="r-plan" value="${esc(dn?p.plan:PLAN.normal)}"></label>
+  </div><p class="hint">แผนติดตามเติมให้อัตโนมัติตามผลการส่อง แพทย์ปรับได้ตามดุลยพินิจ</p>`,
+  `<button class="btn" onclick="closeAll()">ยกเลิก</button><button class="btn pri" onclick="saveResult('${id}')">บันทึกผล</button>`);
+}
+function saveResult(id){
+  const p=byId(id),old=p.status==='scheduled'?p.apptDate:null;
+  Object.assign(p,{status:'done',procDate:val('r-date')||TODAY,endoscopist:val('r-endo'),bbps:Math.min(9,Math.max(0,+val('r-bbps')||0)),
+    withdrawal:+val('r-wd')||0,cecum:document.getElementById('r-cec').checked,findings:val('r-find'),polyps:+val('r-pol')||0,
+    path:val('r-path').trim()||'–',plan:val('r-plan').trim()});
+  if(old!==p.procDate)p.queueNo=null;p.apptDate=p.procDate;save();closeAll();render();toast('บันทึกผลการส่องแล้ว');
+}
+
+function copyModal(title,text){
+  modal(title,`<textarea class="copy" id="cp" readonly>${esc(text)}</textarea>`,
+    `<button class="btn" onclick="closeAll()">ปิด</button><button class="btn pri" onclick="doCopy()">คัดลอก</button>`);
+}
+async function doCopy(){
+  const t=document.getElementById('cp');
+  try{await navigator.clipboard.writeText(t.value);toast('คัดลอกแล้ว')}
+  catch(e){t.select();try{document.execCommand('copy');toast('คัดลอกแล้ว')}catch(_){toast('เลือกข้อความแล้ว กด Ctrl+C เพื่อคัดลอก')}}
+}
+
+/* ---------- misc ---------- */
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+/* ---------- users & roles ---------- */
+const ROLES={admin:'ผู้ดูแลระบบ',endo:'ห้องส่องกล้อง',unit:'หน่วยส่งต่อ (รพ.สต./รพช.)',ssj:'สสจ.อุตรดิตถ์'};
+const ACCESS={new:['admin','endo','unit'],queue:['admin','endo'],docq:['admin','endo'],qoverview:['admin','endo'],backup:['admin','endo','ssj'],settings:['admin']};
+let USER=null;
+function can(a){
+  if(!USER)return false;const r=USER.role;
+  if(a==='edit')return r==='admin'||r==='endo';
+  if(a==='json')return r==='admin'||r==='endo';
+  if(a==='import')return r==='admin';
+  return ACCESS[a]?ACCESS[a].includes(r):true;
+}
+const SKEY=KEY+'-session';
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+async function hashPin(pin,salt){
+  const t=salt+':'+pin;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return 'f'+(h>>>0).toString(16)}
+}
+async function makeUser(o){const salt=rid();return{id:rid(),name:o.name,username:o.username.toLowerCase(),role:o.role,unit:o.unit||'',salt,hash:await hashPin(o.pin,salt),demo:!!o.demo}}
+const allUnits=()=>DISTRICTS.flatMap(D=>[D.h,...D.s]);
+
+const GUEST={id:'guest',name:'ผู้ดูแลระบบ',username:'',role:'admin',unit:'',guest:true};
+function showLogin(msg){
+  if(!DB.settings.users.length){startSession(GUEST);return}
+  USER=null;document.body.className='';
+  const el=document.getElementById('login');el.hidden=false;
+  const us=DB.settings.users;
+  if(!us.length){
+    el.innerHTML=`<form class="lcard" onsubmit="event.preventDefault();firstAdmin()">
+      <h2>ตั้งค่าครั้งแรก</h2><p>สร้างบัญชีผู้ดูแลระบบสำหรับเครื่องนี้ ผู้ดูแลระบบเพิ่มผู้ใช้งานคนอื่นได้ที่เมนูตั้งค่าระบบ</p>
+      <label>ชื่อ-สกุล<input id="fa-name" autocomplete="name"></label>
+      <label>ชื่อผู้ใช้<input id="fa-user" autocomplete="username" autocapitalize="none"></label>
+      <label>รหัส PIN (4–8 หลัก)<input id="fa-pin" type="password" inputmode="numeric" autocomplete="new-password"></label>
+      <label>ยืนยันรหัส PIN<input id="fa-pin2" type="password" inputmode="numeric" autocomplete="new-password"></label>
+      <p class="err" id="l-err">${esc(msg||'')}</p>
+      <button class="btn pri" type="submit">สร้างบัญชีและเข้าสู่ระบบ</button>
+      ${DB.settings.mode==='demo'?`<div class="demo">หรือทดลองใช้งานก่อนด้วยบัญชีทดลอง 4 บทบาท (ลบออกอัตโนมัติเมื่อเริ่มใช้งานจริง)</div>
+      <button class="btn ghost" type="button" onclick="demoUsers()">สร้างบัญชีทดลอง</button>`:''}
+    </form>`;
+  }else{
+    const demo=us.some(u=>u.demo);
+    el.innerHTML=`<form class="lcard" onsubmit="event.preventDefault();doLogin()">
+      <h2>เข้าสู่ระบบ</h2><p>ระบบคัดกรองส่องกล้องลำไส้ใหญ่ รพ.อุตรดิตถ์</p>
+      <label>ชื่อผู้ใช้<input id="l-user" autocomplete="username" autocapitalize="none"></label>
+      <label>รหัส PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password"></label>
+      <p class="err" id="l-err">${esc(msg||'')}</p>
+      <button class="btn pri" type="submit">เข้าสู่ระบบ</button>
+      ${demo?'<div class="demo">บัญชีทดลอง: admin, endo, unit, ssj รหัส PIN 1234 ทุกบัญชี</div>':''}
+    </form>`;
+  }
+  const f=el.querySelector('input');if(f)f.focus();
+}
+const lerr=m=>{document.getElementById('l-err').textContent=m};
+async function firstAdmin(){
+  const name=val('fa-name').trim(),user=val('fa-user').trim(),pin=val('fa-pin');
+  if(!name||!user)return lerr('กรอกชื่อ-สกุลและชื่อผู้ใช้');
+  if(!/^\d{4,8}$/.test(pin))return lerr('รหัส PIN ต้องเป็นตัวเลข 4–8 หลัก');
+  if(pin!==val('fa-pin2'))return lerr('รหัส PIN สองช่องไม่ตรงกัน');
+  const u=await makeUser({name,username:user,role:'admin',pin});DB.settings.users.push(u);save();startSession(u);
+}
+async function demoUsers(){
+  const u0=DB.settings.units[0]||{s:[]};
+  const list=[['admin','ผู้ดูแลระบบ (ทดลอง)','admin',''],['endo','พยาบาลห้องส่องกล้อง (ทดลอง)','endo',''],['unit','เจ้าหน้าที่ '+(u0.s[0]||u0.h||'หน่วยบริการ'),'unit',u0.s[0]||u0.h||''],['ssj','เจ้าหน้าที่ สสจ. (ทดลอง)','ssj','']];
+  for(const[username,name,role,unit]of list)DB.settings.users.push(await makeUser({username,name,role,unit,pin:'1234',demo:true}));
+  save();showLogin();
+}
+async function doLogin(){
+  const un=val('l-user').trim().toLowerCase(),u=DB.settings.users.find(x=>x.username===un);
+  if(!u||await hashPin(val('l-pin'),u.salt)!==u.hash)return lerr('ชื่อผู้ใช้หรือรหัส PIN ไม่ถูกต้อง');
+  startSession(u);
+}
+function startSession(u){
+  USER=u;try{sessionStorage.setItem(SKEY,u.id)}catch(e){}
+  document.getElementById('login').hidden=true;
+  document.body.className=[can('edit')&&'can-edit',can('new')&&'can-new','role-'+u.role].filter(Boolean).join(' ');
+  document.querySelectorAll('button[data-v]').forEach(b=>b.hidden=!can(b.dataset.v.replace(/\d+$/,'')));
+  document.querySelectorAll('.navgrp').forEach(g=>{const fb=FLY[g.dataset.g];g.hidden=!fb||![...fb.querySelectorAll('button[data-v]')].some(b=>!b.hidden)});
+  sideFoot();render();
+}
+function logout(){try{sessionStorage.removeItem(SKEY)}catch(e){}closeAll();location.hash='';showLogin()}
+function sideFoot(){
+  const st=DB.settings,days=st.lastBackup?diff(st.lastBackup.slice(0,10),TODAY):null;
+  document.getElementById('sidefoot').innerHTML=`<div class="ufoot"><div class="av">${esc((USER.name||'?').trim().charAt(0))}</div>
+    <div><b>${esc(USER.name)}</b>${esc(ROLES[USER.role])}${USER.unit?'<br>'+esc(USER.unit):''}</div></div>
+    ${st.mode==='demo'?'ข้อมูลในหน้านี้เป็นข้อมูลจำลอง<br>':''}
+    ${st.mode==='live'&&can('json')&&(days===null||days>7)?`<span style="color:#ffd9a8">${days===null?'ยังไม่เคยสำรองข้อมูล':'สำรองข้อมูลล่าสุด '+days+' วันก่อน'}</span><br>`:''}
+    ${USER.guest?'ยังไม่ได้ตั้งผู้ใช้งาน ทุกคนที่เปิดหน้านี้เข้าได้ทันที เพิ่มผู้ใช้ได้ที่ตั้งค่าระบบ':'<button onclick="logout()">ออกจากระบบ</button>'}`;
+}
+
+/* ---------- settings ---------- */
+function rSettings(){
+  const st=DB.settings,pts=DB.patients;
+  const future=pts.filter(p=>p.status==='scheduled'&&p.apptDate>=TODAY);
+  const bad=future.filter(p=>!SESSION_DAYS.includes(parse(p.apptDate).getDay())||p.queueNo>CAP);
+  document.getElementById('view').innerHTML=`
+  <section class="panel fs"><h3>สถานะข้อมูล</h3>
+    <div class="statrow"><span>โหมด <b>${st.mode==='demo'?'ข้อมูลจำลอง':'ใช้งานจริง'}</b></span><span>ผู้ป่วย <b>${pts.length}</b> ราย</span><span>นัดล่วงหน้า <b>${future.length}</b> ราย</span>
+      <span>สำรองข้อมูลล่าสุด <b>${st.lastBackup?thDate(st.lastBackup.slice(0,10)):'ยังไม่เคย'}</b></span>${st.liveSince?`<span>เริ่มใช้งานจริง <b>${thDate(st.liveSince)}</b></span>`:''}</div>
+    ${st.mode==='demo'?`<div class="danger-zone"><p>ก่อนเริ่มใช้งานจริง ให้ตั้งค่ารอบส่องกล้อง แพทย์ หน่วยบริการ และผู้ใช้งานให้เรียบร้อย แล้วกดล้างข้อมูลจำลอง ระบบจะลบผู้ป่วยจำลองทั้งหมดและบัญชีทดลอง แต่เก็บการตั้งค่าไว้</p>
+      <button class="btn solid-danger" onclick="goLive()">ล้างข้อมูลจำลองและเริ่มใช้งานจริง</button> <button class="btn" onclick="resetData()">สร้างข้อมูลจำลองใหม่</button></div>`
+    :`<div class="danger-zone"><p>ล้างข้อมูลผู้ป่วยทั้งหมดในเครื่องนี้ การตั้งค่าและผู้ใช้งานยังอยู่ ควรสำรองข้อมูลก่อน เพราะกู้คืนไม่ได้</p>
+      <button class="btn solid-danger" onclick="wipePatients()">ล้างข้อมูลผู้ป่วยทั้งหมด</button></div>`}
+  </section>
+  <section class="panel fs"><h3>รอบส่องกล้อง</h3><div class="ph">ตอนนี้: ${esc(sessText())} คิวละประมาณ ${SLOT_MIN} นาที</div>
+    <div class="ckgrid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${[1,2,3,4,5,6,0].map(d=>`<label class="ck"><input type="checkbox" name="sd" value="${d}" ${SESSION_DAYS.includes(d)?'checked':''}> <span>${DAYN[d]}</span></label>`).join('')}</div>
+    <div class="setgrid"><label>เวลาเริ่ม<input type="time" id="s-start" value="${st.start}" step="300"></label><label>เวลาสิ้นสุด<input type="time" id="s-end" value="${st.end}" step="300"></label>
+      <label>จำนวนคิวต่อรอบ<input type="number" id="s-cap" min="1" max="40" value="${CAP}"></label><label>เป้าหมายรอไม่เกิน (วัน)<input type="number" id="s-target" min="7" max="365" value="${st.targetDays}"></label></div>
+    ${bad.length?`<p class="risk">มีผู้ป่วย ${bad.length} รายนัดไว้นอกรอบหรือเกินจำนวนคิวที่ตั้งไว้ ตรวจและเลื่อนนัดได้ที่หน้าจัดคิว</p>`:''}
+    <div class="inrow"><button class="btn pri" onclick="saveSession()">บันทึกรอบส่องกล้อง</button></div></section>
+  <section class="panel fs"><h3>แพทย์ผู้ส่องกล้อง</h3><div class="ph">รายชื่อนี้ใช้ในหน้าบันทึกผลการส่อง</div>
+    <div class="chiplist">${ENDO.map((e,i)=>`<span class="chip">${esc(e)}<button aria-label="ลบ ${esc(e)}" onclick="delEndo(${i})">×</button></span>`).join('')||'<span class="muted">ยังไม่มีรายชื่อแพทย์</span>'}</div>
+    <div class="inrow"><input id="s-endo" placeholder="เช่น นพ.สมชาย ใจดี (ศัลยกรรม)" onkeydown="if(event.key==='Enter')addEndo()"><button class="btn" onclick="addEndo()">เพิ่มแพทย์</button></div></section>
+  <section class="panel fs"><h3>หน่วยบริการที่ส่งต่อ</h3><div class="ph">อำเภอละหนึ่งแถว ใส่ รพ.สต. บรรทัดละหนึ่งแห่ง</div>
+    <div class="tbl" style="border:0"><table class="unit-tbl"><thead><tr><th style="width:20%">อำเภอ</th><th style="width:26%">รพช. / หน่วยหลัก</th><th>รพ.สต.</th><th style="width:60px"></th></tr></thead>
+    <tbody id="unit-rows">${DISTRICTS.map((D,i)=>unitRow(D,i)).join('')}</tbody></table></div>
+    <div class="inrow"><button class="btn" onclick="addUnitRow()">+ เพิ่มอำเภอ</button><button class="btn pri" onclick="saveUnits()">บันทึกหน่วยบริการ</button></div></section>
+  <section class="panel fs"><h3>ผู้ใช้งาน</h3>${USER.guest?'<p class="risk">ตอนนี้ยังไม่มีผู้ใช้งาน ระบบจึงเปิดเข้าได้โดยไม่ต้องเข้าสู่ระบบ เมื่อเพิ่มผู้ใช้คนแรก (ควรเป็นผู้ดูแลระบบ) ครั้งถัดไปที่เปิดจะต้องเข้าสู่ระบบ</p>':''}<div class="ph">หน่วยส่งต่อเห็นเฉพาะผู้ป่วยของหน่วยตัวเอง · สสจ. ดูได้อย่างเดียว · ห้องส่องกล้องจัดคิวและบันทึกผล · ผู้ดูแลระบบตั้งค่าได้ทั้งหมด</div>
+    <div class="tbl" style="border:0"><table><thead><tr><th>ชื่อ-สกุล</th><th>ชื่อผู้ใช้</th><th>บทบาท</th><th>หน่วยบริการ</th><th></th></tr></thead><tbody>
+    ${st.users.map(u=>`<tr style="cursor:default"><td>${esc(u.name)}${u.demo?' <span class="badge b-neutral">ทดลอง</span>':''}</td><td>${esc(u.username)}</td><td>${ROLES[u.role]}</td><td>${esc(u.unit||'–')}</td>
+      <td style="text-align:right"><button class="btn sm" onclick="resetPin('${u.id}')">ตั้ง PIN ใหม่</button> ${u.id===USER.id?'':`<button class="btn sm danger" onclick="delUser('${u.id}')">ลบ</button>`}</td></tr>`).join('')}</tbody></table></div>
+    <div class="setgrid" style="margin-top:12px"><label>ชื่อ-สกุล<input id="u-name"></label><label>ชื่อผู้ใช้<input id="u-user" autocapitalize="none"></label>
+      <label>บทบาท<select id="u-role" onchange="document.getElementById('u-unit-w').hidden=this.value!=='unit'">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k==='unit'?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label id="u-unit-w">หน่วยบริการ<select id="u-unit">${allUnits().map(u=>`<option>${esc(u)}</option>`).join('')}</select></label>
+      <label>รหัส PIN (4–8 หลัก)<input id="u-pin" type="password" inputmode="numeric" autocomplete="new-password"></label></div>
+    <div class="inrow"><button class="btn pri" onclick="addUser()">เพิ่มผู้ใช้งาน</button><span id="u-err" style="color:var(--danger);font-size:14px"></span></div></section>`;
+}
+const unitRow=(D,i)=>`<tr data-i="${i}"><td><input class="u-d" value="${esc(D.d)}"></td><td><input class="u-h" value="${esc(D.h)}"></td><td><textarea class="u-s">${esc(D.s.join('\n'))}</textarea></td>
+  <td><button class="btn sm danger" aria-label="ลบอำเภอ" onclick="this.closest('tr').remove()">ลบ</button></td></tr>`;
+function addUnitRow(){document.getElementById('unit-rows').insertAdjacentHTML('beforeend',unitRow({d:'',h:'',s:[]},Date.now()));document.querySelector('#unit-rows tr:last-child input').focus()}
+function saveUnits(){
+  const rows=[...document.querySelectorAll('#unit-rows tr')].map(tr=>({d:tr.querySelector('.u-d').value.trim(),h:tr.querySelector('.u-h').value.trim(),
+    s:tr.querySelector('.u-s').value.split('\n').map(x=>x.trim()).filter(Boolean)})).filter(r=>r.d);
+  if(!rows.length){toast('ต้องมีอย่างน้อยหนึ่งอำเภอ');return}
+  rows.forEach(r=>{if(!r.h)r.h=r.s[0]||r.d});
+  DB.settings.units=rows;applySettings();save();rSettings();toast('บันทึกหน่วยบริการแล้ว');
+}
+function saveSession(){
+  const days=[...document.querySelectorAll('input[name="sd"]:checked')].map(i=>+i.value);
+  const start=val('s-start'),end=val('s-end'),cap=+val('s-cap'),target=+val('s-target');
+  if(!days.length){toast('เลือกวันส่องกล้องอย่างน้อยหนึ่งวัน');return}
+  if(!start||!end||toMin(end)<=toMin(start)){toast('เวลาสิ้นสุดต้องหลังเวลาเริ่ม');return}
+  if(!(cap>=1&&cap<=40)){toast('จำนวนคิวต่อรอบต้องอยู่ระหว่าง 1–40');return}
+  if(toMin(end)-toMin(start)<cap){toast('ช่วงเวลาสั้นเกินไปสำหรับจำนวนคิวนี้');return}
+  Object.assign(DB.settings,{days,start,end,capacity:cap,targetDays:target>0?target:60});
+  applySettings();qDate=weekday(TODAY);save();render();toast('บันทึกรอบส่องกล้องแล้ว');
+}
+function addEndo(){const v=val('s-endo').trim();if(!v)return;if(ENDO.includes(v)){toast('มีชื่อนี้แล้ว');return}ENDO.push(v);save();rSettings();toast('เพิ่มแพทย์แล้ว')}
+function delEndo(i){if(!confirm('ลบ '+ENDO[i]+' ออกจากรายชื่อ? ผลการส่องที่บันทึกไว้แล้วไม่เปลี่ยน'))return;ENDO.splice(i,1);save();rSettings()}
+async function addUser(){
+  const name=val('u-name').trim(),username=val('u-user').trim().toLowerCase(),role=val('u-role'),pin=val('u-pin'),unit=role==='unit'?val('u-unit'):'';
+  const e=m=>{document.getElementById('u-err').textContent=m};
+  if(!name||!username)return e('กรอกชื่อ-สกุลและชื่อผู้ใช้');
+  if(DB.settings.users.some(u=>u.username===username))return e('ชื่อผู้ใช้นี้มีแล้ว');
+  if(!/^\d{4,8}$/.test(pin))return e('รหัส PIN ต้องเป็นตัวเลข 4–8 หลัก');
+  DB.settings.users.push(await makeUser({name,username,role,unit,pin}));save();rSettings();toast('เพิ่มผู้ใช้งานแล้ว');
+}
+function delUser(id){
+  const us=DB.settings.users,u=us.find(x=>x.id===id);
+  if(u.role==='admin'&&us.filter(x=>x.role==='admin').length<2){toast('ต้องมีผู้ดูแลระบบอย่างน้อยหนึ่งคน');return}
+  if(!confirm('ลบผู้ใช้ '+u.name+'?'))return;DB.settings.users=us.filter(x=>x.id!==id);save();rSettings();toast('ลบผู้ใช้งานแล้ว');
+}
+async function resetPin(id){
+  const u=DB.settings.users.find(x=>x.id===id),pin=prompt('รหัส PIN ใหม่ของ '+u.name+' (ตัวเลข 4–8 หลัก)');
+  if(pin===null)return;if(!/^\d{4,8}$/.test(pin)){toast('รหัส PIN ต้องเป็นตัวเลข 4–8 หลัก');return}
+  u.salt=rid();u.hash=await hashPin(pin,u.salt);u.demo=false;save();rSettings();toast('ตั้งรหัส PIN ใหม่แล้ว');
+}
+function goLive(){
+  const t=prompt('ระบบจะลบผู้ป่วยจำลองทั้งหมดและบัญชีทดลอง เก็บการตั้งค่าไว้\nพิมพ์คำว่า เริ่มใช้งานจริง เพื่อยืนยัน');
+  if(t===null)return;if(t.trim()!=='เริ่มใช้งานจริง'){toast('ข้อความยืนยันไม่ตรง ยังไม่ได้ล้างข้อมูล');return}
+  DB.patients=[];Object.assign(DB.settings,{mode:'live',liveSince:TODAY,lastBackup:null,docSessions:[]});
+  DB.settings.users=DB.settings.users.filter(u=>!u.demo);save();
+  if(!USER.guest&&!DB.settings.users.some(u=>u.id===USER.id)){logout();toast('ล้างข้อมูลจำลองแล้ว');return}
+  sideFoot();render();toast('ล้างข้อมูลจำลองแล้ว พร้อมใช้งานจริง');
+}
+function wipePatients(){
+  const t=prompt('ข้อมูลผู้ป่วยทั้งหมด '+DB.patients.length+' รายจะถูกลบและกู้คืนไม่ได้\nพิมพ์คำว่า ลบข้อมูล เพื่อยืนยัน');
+  if(t===null)return;if(t.trim()!=='ลบข้อมูล'){toast('ข้อความยืนยันไม่ตรง ยังไม่ได้ลบ');return}
+  DB.patients=[];save();render();toast('ลบข้อมูลผู้ป่วยทั้งหมดแล้ว');
+}
+
+/* ---------- backup ---------- */
+const dlP=window.claude&&typeof window.claude.use==='function'?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function saveFile(filename,data,mime){
+  const dl=await dlP;
+  if(dl){try{await dl.save({filename,data:new Blob([data],{type:mime})});return true}
+    catch(e){toast(e&&e.code==='declined'?'ยกเลิกการบันทึกไฟล์':'บันทึกไฟล์ไม่สำเร็จ ลองเปิดหน้านี้ในเบราว์เซอร์บนคอมพิวเตอร์');return false}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=filename;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}catch(e){toast('บันทึกไฟล์ไม่สำเร็จ');return false}
+}
+function rBackup(){
+  const st=DB.settings;
+  document.getElementById('view').innerHTML=`
+  <div class="bk-grid">
+    <div class="panel"><h3>ส่งออกเป็น Excel</h3><p>รายชื่อผู้ป่วยทั้งหมด${USER.role==='unit'?'ของหน่วยบริการนี้':''} พร้อมผลการส่อง และสรุปรายอำเภอ ใช้ทำรายงานหรือส่ง สสจ.</p>
+      <button class="btn pri" onclick="exportExcel()">ดาวน์โหลด Excel</button></div>
+    ${can('json')?`<div class="panel"><h3>สำรองข้อมูลทั้งระบบ</h3><p>ไฟล์ .json เก็บผู้ป่วย การตั้งค่า และผู้ใช้งานทั้งหมด ใช้กู้คืนเมื่อเปลี่ยนเครื่องหรือข้อมูลในเบราว์เซอร์หาย ควรสำรองอย่างน้อยสัปดาห์ละครั้ง</p>
+      <button class="btn pri" onclick="exportJSON()">ดาวน์โหลดไฟล์สำรอง</button><p style="margin-top:10px">สำรองล่าสุด: ${st.lastBackup?thLong(st.lastBackup.slice(0,10)):'ยังไม่เคยสำรอง'}</p></div>`:''}
+    ${can('import')?`<div class="panel"><h3>กู้คืนข้อมูล</h3><p>เลือกไฟล์สำรอง .json ข้อมูลทั้งหมดในเครื่องนี้จะถูกแทนที่ด้วยข้อมูลในไฟล์</p>
+      <label class="btn" style="display:inline-block">เลือกไฟล์สำรอง<input type="file" accept=".json,application/json" hidden onchange="importJSON(this.files[0]);this.value=''"></label></div>`:''}
+  </div>
+  <p class="hint" style="margin-top:16px">ข้อมูลเก็บอยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ถ้าต้องการให้ รพ.สต./รพช. ห้องส่องกล้อง และ สสจ. ใช้ข้อมูลชุดเดียวกันจากหลายเครื่อง ต้องย้ายไปใช้ฐานข้อมูลกลาง</p>`;
+}
+const FIELDS=[['HN','hn'],['คำนำหน้า','prefix'],['ชื่อ','firstName'],['นามสกุล','lastName'],['เพศ','sex'],['อายุ','age'],['โทรศัพท์','phone'],['ที่อยู่','address'],['อำเภอ','district'],
+  ['ประเภทหน่วย','unitType'],['หน่วยส่งต่อ','unit'],['วันตรวจ FIT','fitDate'],['วันส่งต่อ','referDate'],['ข้อบ่งชี้','indication'],['มีอาการเตือน',p=>p.symptoms?'ใช่':''],
+  ['โรคประจำตัว',p=>[...(p.comorbid||[]).map(k=>(COMORBID.find(c=>c[0]===k)||[,k])[1]),p.comorbidOther].filter(Boolean).join(', ')],
+  ['ยาที่ทานประจำ',p=>[...(p.meds||[]).map(k=>MED[k]?MED[k].n:k),p.medsOther].filter(Boolean).join(', ')],
+  ['แผนปรับยา',p=>p.medPlan==='confirmed'?'ยืนยันแล้ว':p.medPlan==='pending'?'รอยืนยัน':''],
+  ['สถานะ',p=>STATUS[p.status]],['วันนัด','apptDate'],['คิว','queueNo'],['เวลานัด',p=>p.queueNo?slotTime(p.queueNo):''],['แพทย์ผู้ส่อง (นัด)',p=>p.doctor||''],['เวลาตามรอบแพทย์',p=>docTimeOf(p)||''],['รอ (วัน)',p=>p.status==='missed'?'':waitDays(p)],
+  ['วันที่ส่อง','procDate'],['แพทย์ผู้ส่อง','endoscopist'],['BBPS','bbps'],['ถึง Cecum',p=>p.status==='done'?(p.cecum?'ถึง':'ไม่ถึง'):''],['Withdrawal (นาที)','withdrawal'],
+  ['ผลการส่อง',p=>p.findings?FIND[p.findings]:''],['จำนวนติ่งเนื้อ','polyps'],['ผลชิ้นเนื้อ','path'],['แผนติดตาม','plan'],['รายงาน สสจ.',p=>p.status==='done'?(p.ssj?'รายงานแล้ว':'ยังไม่รายงาน'):''],['หมายเหตุ','note']];
+async function exportExcel(){
+  const pts=P(),rows=pts.map(p=>Object.fromEntries(FIELDS.map(([h,f])=>{const v=typeof f==='function'?f(p):p[f];return[h,v??'']})));
+  const sum=DISTRICTS.map(D=>{const r=pts.filter(p=>p.district===D.d);return{'อำเภอ':D.d,'ส่งต่อ':r.length,'ส่องแล้ว':r.filter(p=>p.status==='done').length,
+    'รอส่อง':r.filter(p=>p.status==='waiting'||p.status==='scheduled').length,'ไม่มา/ยกเลิก':r.filter(p=>p.status==='missed').length,
+    'Adenoma':r.filter(p=>['adenoma','adenoma3','advanced'].includes(p.findings)).length,'สงสัยมะเร็ง':r.filter(p=>p.findings==='cancer').length}});
+  const name=`colonoscopy-${TODAY}`;
+  if(window.XLSX){
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(rows,{header:FIELDS.map(f=>f[0])});
+    ws['!cols']=FIELDS.map(([h])=>({wch:Math.max(8,Math.min(36,h.length+4))}));
+    XLSX.utils.book_append_sheet(wb,ws,'ผู้ป่วย');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),'สรุปรายอำเภอ');
+    const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    if(await saveFile(name+'.xlsx',out,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))toast('ส่งออก Excel แล้ว');
+  }else{
+    const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const csv='﻿'+[FIELDS.map(f=>q(f[0])).join(','),...rows.map(r=>FIELDS.map(f=>q(r[f[0]])).join(','))].join('\r\n');
+    if(await saveFile(name+'.csv',csv,'text/csv;charset=utf-8'))toast('ส่งออกเป็น CSV แล้ว (เปิดด้วย Excel ได้)');
+  }
+}
+async function exportJSON(){
+  const stamp=new Date().toISOString();
+  const data=JSON.stringify({app:'colonoscopy-uttaradit',version:2,exportedAt:stamp,db:DB},null,1);
+  if(await saveFile(`colonoscopy-backup-${TODAY}.json`,data,'application/json')){DB.settings.lastBackup=stamp;save();sideFoot();rBackup();toast('สำรองข้อมูลแล้ว')}
+}
+function importJSON(file){
+  if(!file)return;const r=new FileReader();
+  r.onload=()=>{
+    let o;try{o=JSON.parse(r.result)}catch(e){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองที่อ่านได้');return}
+    const db=o&&o.db?o.db:o;
+    if(!db||!Array.isArray(db.patients)||!db.settings){toast('ไม่พบข้อมูลผู้ป่วยและการตั้งค่าในไฟล์นี้');return}
+    if(!confirm(`กู้คืนข้อมูลจากไฟล์ ${file.name}\nผู้ป่วย ${db.patients.length} ราย ผู้ใช้งาน ${(db.settings.users||[]).length} คน${o.exportedAt?'\nสำรองเมื่อ '+thLong(o.exportedAt.slice(0,10)):''}\nข้อมูลปัจจุบันในเครื่องนี้จะถูกแทนที่`))return;
+    DB=db;normSettings();save();
+    const me=DB.settings.users.find(u=>u.id===USER.id);
+    if(!me||me.role!=='admin'){logout();toast('กู้คืนข้อมูลแล้ว เข้าสู่ระบบด้วยบัญชีในไฟล์สำรอง');return}
+    startSession(me);toast('กู้คืนข้อมูลแล้ว');
+  };
+  r.readAsText(file);
+}
+
+function toggleSide(){document.getElementById('side').classList.toggle('open');scrimSync()}
+function scrimSync(){document.getElementById('scrim').classList.toggle('on',document.getElementById('side').classList.contains('open'))}
+(function init(){
+  let id=null;try{id=sessionStorage.getItem(SKEY)}catch(e){}
+  const u=id&&DB.settings.users.find(x=>x.id===id);
+  if(u)startSession(u);else showLogin();
+})();
+</script>
+</body>
+</html>
